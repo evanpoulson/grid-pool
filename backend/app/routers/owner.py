@@ -42,6 +42,10 @@ class DeviceRequest(BaseModel):
     is_bidirectional: bool = False
 
 
+class DeviceStatusRequest(BaseModel):
+    status: Literal["online", "offline"]
+
+
 class PayoutMethodRequest(BaseModel):
     payout_method: Literal["direct_deposit", "e_transfer", "cheque"]
 
@@ -262,5 +266,47 @@ def register_device(
                     (serial, body.max_charge_kw, body.is_bidirectional),
                 )
 
+            cur.execute(DEVICE_SELECT + " AND d.serial_number = %s", (user.user_id, serial))
+            return cur.fetchone()
+
+
+def _lock_owned_device(cur: psycopg.Cursor, serial: str, owner_id: int) -> str:
+    cur.execute(
+        """
+        SELECT d.status
+        FROM device d
+        JOIN site s ON s.site_id = d.site_id
+        WHERE d.serial_number = %s AND s.owner_id = %s
+        FOR UPDATE OF d
+        """,
+        (serial, owner_id),
+    )
+    row = cur.fetchone()
+    if not row:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
+    return row["status"]
+
+
+@router.patch("/devices/{serial_number}/status")
+def set_device_status(
+    serial_number: str,
+    body: DeviceStatusRequest,
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    serial = _format_serial(serial_number)
+
+    with conn.transaction():
+        with conn.cursor() as cur:
+            current = _lock_owned_device(cur, serial, user.user_id)
+            if current == "retired":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This device is retired, so its status can't be changed",
+                )
+            cur.execute(
+                "UPDATE device SET status = %s WHERE serial_number = %s",
+                (body.status, serial),
+            )
             cur.execute(DEVICE_SELECT + " AND d.serial_number = %s", (user.user_id, serial))
             return cur.fetchone()
