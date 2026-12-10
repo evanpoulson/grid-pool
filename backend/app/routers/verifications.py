@@ -3,13 +3,23 @@
 See docs/functional-design.md for the exact endpoint list under /api/operator/verifications.
 """
 
-from fastapi import APIRouter, Depends
-import psycopg
+from typing import Literal
 
-from app.auth import CurrentUser, require_operator
+from fastapi import APIRouter, Depends, HTTPException, status
+import psycopg
+from pydantic import BaseModel, Field
+
+from app.auth import CurrentUser, require_full_operator, require_operator
 from app.db import get_conn
+from app.routers.owner import _format_serial
 
 router = APIRouter(prefix="/operator", tags=["verifications"])
+
+
+class VerificationRequest(BaseModel):
+    serial_number: str = Field(min_length=1, max_length=40)
+    result: Literal["approved", "rejected"]
+    notes: str | None = Field(default=None, max_length=200)
 
 
 @router.get("/verifications/queue")
@@ -63,3 +73,40 @@ def verification_queue(
             """
         )
         return cur.fetchall()
+
+
+@router.post("/verifications", status_code=status.HTTP_201_CREATED)
+def record_verification(
+    body: VerificationRequest,
+    user: CurrentUser = Depends(require_full_operator),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    serial = _format_serial(body.serial_number)
+    notes = body.notes.strip() if body.notes and body.notes.strip() else None
+    if body.result == "rejected" and not notes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Add a note explaining the rejection so the owner knows what to fix",
+        )
+
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute("SELECT status FROM device WHERE serial_number = %s", (serial,))
+            device = cur.fetchone()
+            if not device:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
+            if device["status"] == "retired":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This device is retired and can't be verified",
+                )
+
+            cur.execute(
+                """
+                INSERT INTO device_verification (serial_number, operator_id, result, notes)
+                VALUES (%s, %s, %s, %s)
+                RETURNING verification_id, serial_number, verified_on, result, notes
+                """,
+                (serial, user.user_id, body.result, notes),
+            )
+            return cur.fetchone()
