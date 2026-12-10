@@ -1,12 +1,10 @@
-# GridPool — Updated Extended Entity-Relationship Diagram (EERD)
+# GridPool: Updated EERD
 
-This document updates the **Progress Report 1 EERD** to incorporate all **Progress Report 3** TA feedback changes plus pre-implementation modeling fixes (specifically promoting historical enrollment to an `ENROLLMENT` entity).
+Updated version of the Progress Report 1 EERD. Includes the TA feedback from Report 3 plus a few fixes we made before building the app (mainly turning historical enrollment into its own `ENROLLMENT` entity).
 
----
+## Diagram
 
-## 1. Visual Diagram (Mermaid)
-
-> Note: GitHub/Markdown renders this as Crow's Foot (`erDiagram`). Section 2 below gives the exact **Elmasri & Navathe (Chen)** notation details (disjoint/total specializations, weak entity, double lines, and participation constraints) so you can keep your PDF/Draw.io diagram 100% aligned for the Final Report.
+GitHub renders Mermaid ER diagrams in crow's foot notation. Section 2 lists the exact Chen / Elmasri-Navathe notation (specializations, weak entity, ratios, and participation) to match when updating the diagram for the final report.
 
 ```mermaid
 erDiagram
@@ -179,67 +177,62 @@ erDiagram
     OWNER ||--o{ PAYMENT : "PAID_TO"
 ```
 
----
+## Model Summary (Chen / Elmasri-Navathe Notation)
 
-## 2. Elmasri & Navathe (Chen) EERD Specification
-
-Use these tables to update your Draw.io / Lucidchart diagram for the Final Report.
-
-### Entities (15 Conceptual Entities)
+### Entities (15)
 
 | Entity | Type | Key | Notes / Changes Since Report 1 |
 | :--- | :--- | :--- | :--- |
-| `USER` | Superclass | `User_ID` | Added `Password_hash`, `Account_status`; `Email` unique; composite `Name (First_name, Last_name)`; multivalued `Phone_number`. Mapped to `APP_USER` in SQL. |
+| `USER` | Superclass | `User_ID` | Added `Password_hash` and `Account_status`; `Email` is unique; composite `Name (First_name, Last_name)`; multivalued `Phone_number`. Created as `APP_USER` in SQL. |
 | `OPERATOR` | Subclass of `USER` | Inherited | `Access_level`, `Job_title`. |
 | `OWNER` | Subclass of `USER` | Inherited | `Join_date`, `Payout_method`. |
 | `SITE` | Strong | `Site_ID` | `Site_type`, composite `Address (Street, City, Postal_code)`. |
-| `DEVICE` | Superclass | `Serial_number` | Normalized uppercase, no whitespace, non-empty. `Manufacturer`, `Model`, `Rated_power_kW`, `Install_date`, `Status`. |
+| `DEVICE` | Superclass | `Serial_number` | Must be non-empty uppercase with no whitespace. `Manufacturer`, `Model`, `Rated_power_kW`, `Install_date`, `Status`. |
 | `BATTERY` | Subclass of `DEVICE` | Inherited | `Energy_capacity_kWh`, `State_of_charge`. |
 | `SOLAR_ARRAY` | Subclass of `DEVICE` | Inherited | `Panel_count`, `Peak_output_kW`. |
 | `EV_CHARGER` | Subclass of `DEVICE` | Inherited | `Max_charge_kW`, `Is_bidirectional`. |
-| `DEVICE_VERIFICATION` | Strong *(new)* | `Verification_ID` | `Verified_on`, `Result`, `Notes`. Added in Report 3 per TA feedback. |
+| `DEVICE_VERIFICATION` | Strong (new) | `Verification_ID` | `Verified_on`, `Result`, `Notes`. Added after Report 2 per TA feedback. |
 | `PORTFOLIO` | Strong | `Portfolio_ID` | `Portfolio_name` (unique), `Created_date`, derived `Total_capacity_kW` (dashed oval). |
-| `ENROLLMENT` | Strong *(new)* | `Enrollment_ID` | Promoted from `ENROLLED_IN` relationship so enrollment history and same-day/repeat portfolio moves are cleanly modeled. `Enrolled_at`, `Ended_at`, `Revenue_share_pct`. |
-| `INTERVAL` | Strong | `Interval_ID` | `Start_time` (unique), `End_time`, `Pool_price`, `Status`. Mapped to `DISPATCH_INTERVAL` in SQL. |
+| `ENROLLMENT` | Strong (new) | `Enrollment_ID` | Replaces the `ENROLLED_IN` relationship now that we keep enrollment history. `Enrolled_at`, `Ended_at`, `Revenue_share_pct`. |
+| `INTERVAL` | Strong | `Interval_ID` | `Start_time` (unique), `End_time`, `Pool_price`, `Status`. Created as `DISPATCH_INTERVAL` in SQL. |
 | `READING` | Weak (owner: `DEVICE`) | Partial key: `Reading_time` | Double rectangle; `Power_kW`, `Energy_kWh`. |
 | `SETTLEMENT` | Strong | `Settlement_ID` | `Total_revenue`, `Settled_on`. |
 | `PAYMENT` | Strong | `Payment_ID` | `Amount`, `Paid_on`, `Status`. |
 
-### Relationships & Specializations (20 Total)
+### Relationships and Specializations
 
 | # | Relationship | Entities | Ratio | Participation |
 | :---: | :--- | :--- | :---: | :--- |
-| 1 | `OWNS` | `OWNER`, `SITE` | 1:N | **Both total** |
+| 1 | `OWNS` | `OWNER`, `SITE` | 1:N | Both total |
 | 2 | `INSTALLED_AT` | `SITE`, `DEVICE` | 1:N | `DEVICE` total, `SITE` partial |
-| 3 | `HAS_VERIFICATION` *(new)* | `DEVICE`, `DEVICE_VERIFICATION` | 1:N | `DEVICE_VERIFICATION` total, `DEVICE` partial |
-| 4 | `PERFORMED_BY` *(new)* | `OPERATOR`, `DEVICE_VERIFICATION` | 1:N | `DEVICE_VERIFICATION` total, `OPERATOR` partial |
+| 3 | `HAS_VERIFICATION` (new) | `DEVICE`, `DEVICE_VERIFICATION` | 1:N | `DEVICE_VERIFICATION` total, `DEVICE` partial |
+| 4 | `PERFORMED_BY` (new) | `OPERATOR`, `DEVICE_VERIFICATION` | 1:N | `DEVICE_VERIFICATION` total, `OPERATOR` partial |
 | 5 | `MANAGES` | `OPERATOR`, `PORTFOLIO` | 1:N | `PORTFOLIO` total, `OPERATOR` partial |
-| 6 | `HAS_ENROLLMENT` *(replaces `ENROLLED_IN`)* | `DEVICE`, `ENROLLMENT` | 1:N | `ENROLLMENT` total, `DEVICE` partial |
-| 7 | `IN_PORTFOLIO` *(replaces `ENROLLED_IN`)* | `PORTFOLIO`, `ENROLLMENT` | 1:N | `ENROLLMENT` total, `PORTFOLIO` partial |
+| 6 | `HAS_ENROLLMENT` (replaces `ENROLLED_IN`) | `DEVICE`, `ENROLLMENT` | 1:N | `ENROLLMENT` total, `DEVICE` partial |
+| 7 | `IN_PORTFOLIO` (replaces `ENROLLED_IN`) | `PORTFOLIO`, `ENROLLMENT` | 1:N | `ENROLLMENT` total, `PORTFOLIO` partial |
 | 8 | `OFFERS` | `PORTFOLIO`, `INTERVAL` | M:N | Both partial (`Offered_kW`, `Offer_price`) |
 | 9 | `DISPATCHED` | `DEVICE`, `INTERVAL` | M:N | Both partial (`Target_kW`, `Command`) |
-| 10 | `RECORDS` *(Identifying — double diamond)* | `DEVICE`, `READING` | 1:N | `READING` total, `DEVICE` partial |
+| 10 | `RECORDS` (Identifying, double diamond) | `DEVICE`, `READING` | 1:N | `READING` total, `DEVICE` partial |
 | 11 | `DURING` | `INTERVAL`, `READING` | 1:N | `READING` total, `INTERVAL` partial |
 | 12 | `SETTLES` | `PORTFOLIO`, `SETTLEMENT` | 1:N | `SETTLEMENT` total, `PORTFOLIO` partial |
 | 13 | `FOR_INTERVAL` | `INTERVAL`, `SETTLEMENT` | 1:N | `SETTLEMENT` total, `INTERVAL` partial |
 | 14 | `INCLUDES` | `SETTLEMENT`, `PAYMENT` | 1:N | `PAYMENT` total, `SETTLEMENT` partial |
 | 15 | `PAID_TO` | `OWNER`, `PAYMENT` | 1:N | `PAYMENT` total, `OWNER` partial |
-| 16–17 | `USER` → `{OPERATOR, OWNER}` | Specialization | Disjoint, Total | Circle `d`, double line from `USER` |
-| 18–20 | `DEVICE` → `{BATTERY, SOLAR_ARRAY, EV_CHARGER}` | Specialization | Disjoint, Total | Circle `d`, double line from `DEVICE` |
+| 16 to 17 | `USER` to `OPERATOR`, `OWNER` | Specialization | Disjoint, Total | Circle `d`, double line from `USER` |
+| 18 to 20 | `DEVICE` to `BATTERY`, `SOLAR_ARRAY`, `EV_CHARGER` | Specialization | Disjoint, Total | Circle `d`, double line from `DEVICE` |
 
----
+## Revised Design Decisions and Assumptions
 
-## 3. Updated Key Design Decisions & Assumptions
+### Why `ENROLLMENT` is now an entity
+In Report 1, `ENROLLED_IN` was an `N:1` relationship because we did not keep enrollment history. In Report 3 we added `End_date` so old enrollments are closed instead of overwritten. Once history is kept, a device can move between portfolios multiple times (including twice on the same day or back to a portfolio it used to be in). Modeling `ENROLLMENT` as a strong entity with `Enrollment_ID`, `Enrolled_at`, and `Ended_at`:
 
-### Why `ENROLLMENT` is now an Entity (Revision to Report 1)
-In Report 1, `ENROLLED_IN` was an `N:1` relationship because enrollment history was overwritten. Report 3 introduced `End_date` to preserve history, which means a device can move between portfolios over time—including moving twice in the same day or rejoining a previous portfolio later. Promoting it to a strong entity `ENROLLMENT (Enrollment_ID, Enrolled_at, Ended_at, Revenue_share_pct)`:
-- Eliminates same-day primary key collisions that occurred with `(Serial_number, Enroll_date)`.
-- Uses `TIMESTAMPTZ` bounds so interval settlement (`Enrolled_at <= Start_time` and `Ended_at IS NULL OR Ended_at > Start_time`) attributes mid-day moves accurately without timezone `DATE` casts.
-- Still guarantees at most **one active portfolio at a time** via the partial unique index `UNIQUE (Serial_number) WHERE Ended_at IS NULL`.
+- Fixes the duplicate key error that happens with `(Serial_number, Enroll_date)` if a device moves portfolios on the same day it was enrolled.
+- Uses `TIMESTAMPTZ` bounds so settlement matches `Enrolled_at <= Start_time` and `Ended_at IS NULL OR Ended_at > Start_time` cleanly without casting timestamps to dates.
+- Still enforces one active portfolio at a time using a partial unique index on `ENROLLMENT (Serial_number) WHERE Ended_at IS NULL`.
 
-### Updated Assumptions Summary
-- **Verification before enrollment:** Every device starts unverified (`Status = 'offline'`). An operator inspects the serial number and records a `DEVICE_VERIFICATION` (`approved` or `rejected` + `Notes`). Only devices whose latest check is `'approved'` and whose `Status <> 'retired'` can be enrolled (enforced by database trigger).
-- **Serial normalization:** `Serial_number` must be non-empty uppercase with no whitespace, preventing duplicate registrations of the same hardware.
-- **Immutability / No Cascading Deletes:** All foreign keys use `ON DELETE RESTRICT`, and triggers block `DELETE` on 15 of 18 tables. Accounts are soft-deactivated (`Account_status = 'deactivated'`, which also retires their devices and closes active enrollments), and devices are retired (`Status = 'retired'`). Only `USER_PHONE`, empty `SITE`s, and unused `PORTFOLIO`s can be deleted.
-- **Exportable Capacity (`Total_capacity_kW`):** Derived in `PORTFOLIO_CAPACITY` as the sum of `Rated_power_kW` for online, actively enrolled devices capable of exporting power (excluding non-bidirectional EV chargers, which participate via `Command = 'curtail'`, `Target_kW = 0`).
-- **Keeping `DURING`:** Retained as an explicit FK on `READING` (`Interval_ID`) with a trigger verifying `Reading_time > Start_time AND Reading_time <= End_time` (hour-ending convention) to keep interval settlement fast and clean.
+### Other updated assumptions
+- **Device verification:** New devices start `offline` and unverified. An operator records an approval or rejection in `DEVICE_VERIFICATION` with notes. A trigger blocks enrolling any device unless its latest verification is `approved` and its status is not `retired`.
+- **Serial numbers:** `Serial_number` must be non-empty uppercase with no whitespace so the same physical device cannot be registered twice under different casing or spacing.
+- **No cascading deletes:** Every foreign key uses `ON DELETE RESTRICT`, and a trigger blocks `DELETE` on 15 of the 18 tables so history is never wiped out. Only `USER_PHONE`, empty `SITE` rows, and unused `PORTFOLIO` rows can be deleted. Deactivating an owner switches `Account_status` to `deactivated`, retires their devices, and closes any open enrollments.
+- **Portfolio capacity (`Total_capacity_kW`):** Derived in `PORTFOLIO_CAPACITY` by summing `Rated_power_kW` across online, actively enrolled devices that can export power. Non-bidirectional EV chargers are excluded from the export sum because `dispatch_portfolio` sends them `Command = 'curtail'` with `Target_kW = 0`.
+- **Keeping `DURING`:** Even though an interval can be figured out from `Reading_time`, we keep `Interval_ID` directly on `READING` (with a trigger checking `Reading_time > Start_time AND Reading_time <= End_time`) so interval queries and settlement stay simple and fast.

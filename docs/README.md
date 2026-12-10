@@ -1,22 +1,22 @@
-# GridPool Documentation
+# GridPool Docs
 
-This directory holds the updated, authoritative design documentation for **GridPool (CPSC 471 — Group 26, T04)**. It reconciles Progress Report 1 (EERD), Progress Report 2 (Logical RM), Progress Report 3 (Functional Design & SQL), and pre-implementation bug fixes into a single source of truth for both the codebase and the Final Report.
+Updated design docs for GridPool (CPSC 471, Group 26, T04). These combine Progress Reports 1 to 3 with a few schema fixes we made before starting the code, and will be used to update the diagrams for the final report.
 
-## Documents
+## Files
 
-1. **[Updated EERD (`eerd.md`)](eerd.md)** — Conceptual Extended Entity-Relationship Diagram (Mermaid + Chen / Elmasri–Navathe reference tables), entity/relationship specs, updated assumptions, and full changelog since Report 1.
-2. **[Updated Logical Relational Model (`relational-model.md`)](relational-model.md)** — All 18 relations, primary/foreign keys, `CHECK` constraints, `ON DELETE RESTRICT` + immutability policy, views, triggers, stored procedures, and PostgreSQL index strategy.
-3. **[Functional Design & API Contract (`functional-design.md`)](functional-design.md)** — Updated Use Case Diagram, Owner & Operator functionalities, `view_only` vs. `full` access matrix, 8-step lifecycle, and FastAPI REST endpoint map.
-4. **[Team Work Split (`work-split.md`)](work-split.md)** — Independent two-person vertical slices (Evan & Kevin), Git branching conventions, and milestone checklist ahead of Tuesday, Dec 15, 2026.
+- [eerd.md](eerd.md): updated EERD diagram, entity and relationship tables, and revised assumptions
+- [relational-model.md](relational-model.md): all 18 tables, constraints, views, triggers, stored procedures, and indexes
+- [functional-design.md](functional-design.md): use case diagram, end-user feature list, operator access rules, and REST API routes
+- [work-split.md](work-split.md): two-person task split, git branch rules, and schedule before Tuesday
 
-## Summary of Changes Since Progress Reports 1–3
+## What Changed Since Reports 1 to 3
 
-| Change | Origin | Why |
+| Change | When | Reason |
 | :--- | :--- | :--- |
-| Added `DEVICE_VERIFICATION` entity/table | Report 3 (TA feedback) | Operators must approve a device against its nameplate before enrollment; all approvals and rejections are audited. |
-| Normalized `DEVICE.Serial_number` (`CHECK` uppercase, no whitespace, non-empty) | Report 3 + pre-impl fix | Prevents duplicate registration via casing or whitespace variants (e.g., `tsl-pw3-004417` vs `TSL-PW3-004417`). |
-| Promoted `ENROLLED_IN` to `ENROLLMENT` entity with `Enrollment_ID`, `Enrolled_at`, `Ended_at` (`TIMESTAMPTZ`) | Pre-impl fix (extends Report 3) | Report 3's `PK (Serial_number, Enroll_date)` crashes on same-day portfolio moves and makes same-day delivery matching drop rows. Surrogate PK + timestamps + partial unique index `WHERE Ended_at IS NULL` preserve full history cleanly and allow a device to rejoin a prior portfolio. |
-| Added `APP_USER` (`Password_hash`, `Account_status`, `Email UNIQUE`) and renamed `INTERVAL` → `DISPATCH_INTERVAL` | Report 3 | Supports authentication, soft-deactivation, and avoids PostgreSQL reserved words. |
-| Excluded non-bidirectional EV chargers from `PORTFOLIO_CAPACITY` export sum | Pre-impl fix | Aligns `Offered_kW` with `dispatch_portfolio`, which sets non-bidirectional chargers to `Target_kW = 0, Command = 'curtail'`. |
-| Blocked enrolling `retired` devices; retire devices & close open enrollments on owner deactivation | Pre-impl fix | Prevents deactivated owners or retired hardware from being dispatched or paid. |
-| Added missing FK & composite indexes (`DEVICE_VERIFICATION`, `SITE`, `DEVICE`, `ENROLLMENT`, `OFFERS`, `DISPATCHED`, `SETTLEMENT`) | Pre-impl perf audit | Eliminates sequential scans on joins, triggers, and settlement loops; replaces `NOT IN` and N+1 correlated subqueries. |
+| Added `DEVICE_VERIFICATION` | Report 3 (TA feedback) | Operators have to approve a device against its nameplate before it can be enrolled, and we keep every approval and rejection. |
+| Added uppercase/no-spaces check on `DEVICE.Serial_number` | Report 3 + pre-code fix | Stops the same serial from being added twice in different formats (and blocks empty strings). |
+| Changed `ENROLLED_IN` to an `ENROLLMENT` entity with `Enrollment_ID`, `Enrolled_at`, and `Ended_at` (`TIMESTAMPTZ`) | Pre-code fix | Using `(Serial_number, Enroll_date)` as the primary key breaks if a device moves portfolios twice in one day, and makes same-day delivery matching drop rows. A surrogate key + timestamps + partial unique index on `Ended_at IS NULL` keeps full history and still limits a device to one open enrollment. |
+| Added `Password_hash`, `Account_status`, and unique `Email` to `APP_USER`; renamed `INTERVAL` to `DISPATCH_INTERVAL` | Report 3 | Needed for login, deactivating accounts without deleting history, and avoiding PostgreSQL reserved words. |
+| Excluded non-bidirectional EV chargers from `PORTFOLIO_CAPACITY` | Pre-code fix | `dispatch_portfolio` gives non-bidirectional chargers `Target_kW = 0` (`curtail`), so counting their rated power in `Offered_kW` did not match what gets dispatched. |
+| Blocked enrolling `retired` devices; deactivating an owner retires their devices and closes open enrollments | Pre-code fix | Keeps deactivated owners and retired devices from still getting dispatched or paid. |
+| Added indexes on foreign keys and lookup columns | Pre-code fix | Postgres does not auto-index foreign keys. Adding indexes on `DEVICE_VERIFICATION`, `SITE`, `DEVICE`, `ENROLLMENT`, `OFFERS`, `DISPATCHED`, and `SETTLEMENT` avoids full table scans on joins, triggers, and settlement. |

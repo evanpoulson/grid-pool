@@ -1,42 +1,35 @@
-# GridPool — Virtual Power Plant Management System
+# GridPool
 
-**CPSC 471 (Group 26, T04)** — Evan Poulson & Kevin Hu
+CPSC 471 (Group 26, T04)
+Kevin Hu, Evan Poulson
 
-GridPool is a mobile-friendly web application backed by PostgreSQL 16 that lets an aggregator pool distributed residential and commercial energy devices (batteries, solar arrays, and EV chargers) into a single virtual power plant (VPP), submit wholesale market offers in Alberta's energy-only market (AESO), dispatch devices per interval, ingest telemetry readings, and settle auditable owner payouts directly in the database.
+GridPool is a mobile-friendly web app backed by PostgreSQL 16 for running a small virtual power plant (VPP). Owners register their sites and devices (batteries, solar arrays, EV chargers), operators verify devices and group them into portfolios, and the database handles offer capacity, dispatch instructions, telemetry readings, and revenue settlement per interval.
 
----
+## Stack
 
-## Tech Stack
+- **Database:** PostgreSQL 16 in Docker (18 tables, 3 views, 5 trigger functions, 3 stored procedures, and indexes on the foreign keys and lookup columns)
+- **Backend:** Python, FastAPI, and `psycopg` (raw parameterized SQL so we call our views, triggers, transactions, and stored procedures directly)
+- **Frontend:** React (Vite, TypeScript, Tailwind CSS), laid out for mobile first
 
-- **Database:** PostgreSQL 16 (via Docker Compose) — 18 tables, 3 reporting/settlement views, 5 trigger functions, 3 stored procedures (`prepare_offer`, `dispatch_portfolio`, `settle_interval`), and targeted B-tree + partial indexes.
-- **Backend:** Python 3.12 + **FastAPI** + **`psycopg` (v3)** using raw parameterized SQL (no ORM, keeping all DB views, triggers, transactions, and `CALL` procedures explicit).
-- **Frontend:** **React** (Vite + TypeScript + Tailwind CSS), designed mobile-first.
+## Docs
 
----
+Design diagrams, schema notes, API endpoints, and our work split are in [`docs/`](docs/README.md):
 
-## Documentation
+- [docs/README.md](docs/README.md): overview of the docs and what changed since Reports 1 to 3
+- [docs/eerd.md](docs/eerd.md): updated EERD, entities, relationships, and assumptions
+- [docs/relational-model.md](docs/relational-model.md): 18 tables, views, triggers, stored procedures, and indexes
+- [docs/functional-design.md](docs/functional-design.md): use case diagram, user functionalities, permissions, and API routes
+- [docs/work-split.md](docs/work-split.md): how we are splitting the work and git branches
 
-All updated design diagrams, schema specifications, API contracts, and team workflow docs live in [`docs/`](docs/README.md):
-
-| Document | Contents |
-| :--- | :--- |
-| [docs/README.md](docs/README.md) | Documentation index and changelog summary |
-| [docs/eerd.md](docs/eerd.md) | Updated Extended Entity-Relationship Diagram (EERD), entities, relationships, and revised assumptions |
-| [docs/relational-model.md](docs/relational-model.md) | Updated Logical Relational Model (18 relations), views, triggers, stored procedures, and index strategy |
-| [docs/functional-design.md](docs/functional-design.md) | Updated Use Case Diagram, end-user functionalities, 8-step lifecycle, and REST API contract |
-| [docs/work-split.md](docs/work-split.md) | Two-person work split (Evan & Kevin), branching workflow, and pre-Tuesday milestone checklist |
-
----
-
-## Planned Repository Structure
+## Repo Layout
 
 ```text
 grid-pool/
-├── docker-compose.yml       # PostgreSQL 16 service
+├── docker-compose.yml       # PostgreSQL 16
 ├── db/
-│   ├── schema.sql           # 18 tables, indexes, views, triggers, stored procedures
-│   └── seed.sql             # Sample Alberta VPP data with real bcrypt demo hashes
-├── backend/                 # FastAPI + psycopg (v3) REST API
-├── frontend/                # React + Vite + Tailwind mobile-friendly web app
-└── docs/                    # Updated EERD, RM, Functional Design, and Work Split
+│   ├── schema.sql           # tables, indexes, views, triggers, stored procedures
+│   └── seed.sql             # sample Alberta data with working login passwords
+├── backend/                 # FastAPI + psycopg REST API
+├── frontend/                # React + Vite + Tailwind web app
+└── docs/                    # EERD, RM, functional design, work split
 ```
