@@ -129,9 +129,55 @@ export const ownerApi = {
     }),
   deleteSite: (siteId: number) =>
     apiFetch<{ ok: boolean }>(`/api/owner/sites/${siteId}`, { method: "DELETE" }),
+  devices: () => apiFetch<Device[]>("/api/owner/devices"),
+  registerDevice: (payload: NewDevicePayload) =>
+    apiFetch<Device>("/api/owner/devices", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   updatePayoutMethod: (payout_method: PayoutMethod) =>
     apiFetch<{ payout_method: PayoutMethod }>("/api/owner/payout-method", {
       method: "PATCH",
       body: JSON.stringify({ payout_method }),
     }),
 };
+
+export type DeviceType = "battery" | "solar_array" | "ev_charger";
+
+export interface Device {
+  serial_number: string;
+  manufacturer: string;
+  model: string;
+  rated_power_kw: number;
+  install_date: string;
+  status: "online" | "offline" | "retired";
+  site_id: number;
+  site_street: string;
+  device_type: DeviceType;
+  energy_capacity_kwh: number | null;
+  state_of_charge: number | null;
+  panel_count: number | null;
+  peak_output_kw: number | null;
+  max_charge_kw: number | null;
+  is_bidirectional: boolean | null;
+  verification_status: "pending" | "approved" | "rejected";
+  verification_notes: string | null;
+  verified_on: string | null;
+  portfolio_name: string | null;
+}
+
+export interface NewDevicePayload {
+  device_type: DeviceType;
+  serial_number: string;
+  manufacturer: string;
+  model: string;
+  rated_power_kw: number;
+  install_date: string;
+  site_id: number;
+  energy_capacity_kwh?: number;
+  state_of_charge?: number;
+  panel_count?: number;
+  peak_output_kw?: number;
+  max_charge_kw?: number;
+  is_bidirectional?: boolean;
+}
