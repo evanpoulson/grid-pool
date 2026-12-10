@@ -3,6 +3,8 @@
 See docs/functional-design.md for the exact endpoint list under /api/owner.
 """
 
+from datetime import date
+import re
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -21,6 +23,23 @@ class SiteRequest(BaseModel):
     street: str = Field(min_length=1, max_length=100)
     city: str = Field(min_length=1, max_length=50)
     postal_code: str = Field(min_length=6, max_length=7)
+
+
+class DeviceRequest(BaseModel):
+    device_type: Literal["battery", "solar_array", "ev_charger"]
+    serial_number: str = Field(min_length=1, max_length=40)
+    manufacturer: str = Field(min_length=1, max_length=50)
+    model: str = Field(min_length=1, max_length=50)
+    rated_power_kw: float = Field(gt=0)
+    install_date: date
+    site_id: int
+    # subtype fields, only the ones for device_type are used
+    energy_capacity_kwh: float | None = Field(default=None, gt=0)
+    state_of_charge: float | None = Field(default=None, ge=0, le=100)
+    panel_count: int | None = Field(default=None, gt=0)
+    peak_output_kw: float | None = Field(default=None, gt=0)
+    max_charge_kw: float | None = Field(default=None, gt=0)
+    is_bidirectional: bool = False
 
 
 class PayoutMethodRequest(BaseModel):
@@ -163,3 +182,85 @@ def list_devices(
     with conn.cursor() as cur:
         cur.execute(DEVICE_SELECT + " ORDER BY s.site_id, d.install_date", (user.user_id,))
         return cur.fetchall()
+
+
+def _format_serial(raw: str) -> str:
+    serial = re.sub(r"\s+", "", raw).upper()
+    if not serial or len(serial) > 30:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Serial number must be 1 to 30 characters (spaces are removed)",
+        )
+    return serial
+
+
+@router.post("/devices", status_code=status.HTTP_201_CREATED)
+def register_device(
+    body: DeviceRequest,
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    serial = _format_serial(body.serial_number)
+
+    missing = {
+        "battery": [("energy_capacity_kwh", "Energy capacity")],
+        "solar_array": [("panel_count", "Panel count"), ("peak_output_kw", "Peak output")],
+        "ev_charger": [("max_charge_kw", "Max charge rate")],
+    }[body.device_type]
+    for field, label in missing:
+        if getattr(body, field) is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"{label} is required")
+
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT 1 FROM site WHERE site_id = %s AND owner_id = %s",
+                (body.site_id, user.user_id),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Site not found")
+
+            cur.execute("SELECT 1 FROM device WHERE serial_number = %s", (serial,))
+            if cur.fetchone():
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=f"A device with serial {serial} is already registered",
+                )
+
+            cur.execute(
+                """
+                INSERT INTO device
+                    (serial_number, manufacturer, model, rated_power_kw, install_date, status, site_id)
+                VALUES (%s, %s, %s, %s, %s, 'offline', %s)
+                """,
+                (
+                    serial,
+                    body.manufacturer.strip(),
+                    body.model.strip(),
+                    body.rated_power_kw,
+                    body.install_date,
+                    body.site_id,
+                ),
+            )
+
+            if body.device_type == "battery":
+                cur.execute(
+                    """
+                    INSERT INTO battery (serial_number, energy_capacity_kwh, state_of_charge)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (serial, body.energy_capacity_kwh, body.state_of_charge),
+                )
+            elif body.device_type == "solar_array":
+                cur.execute(
+                    "INSERT INTO solar_array (serial_number, panel_count, peak_output_kw) VALUES (%s, %s, %s)",
+                    (serial, body.panel_count, body.peak_output_kw),
+                )
+            else:
+                cur.execute(
+                    "INSERT INTO ev_charger (serial_number, max_charge_kw, is_bidirectional) VALUES (%s, %s, %s)",
+                    (serial, body.max_charge_kw, body.is_bidirectional),
+                )
+
+            cur.execute(DEVICE_SELECT + " AND d.serial_number = %s", (user.user_id, serial))
+            return cur.fetchone()
