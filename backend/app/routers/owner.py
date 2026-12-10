@@ -23,6 +23,25 @@ class SiteRequest(BaseModel):
     postal_code: str = Field(min_length=6, max_length=7)
 
 
+class PayoutMethodRequest(BaseModel):
+    payout_method: Literal["direct_deposit", "e_transfer", "cheque"]
+
+
+@router.patch("/payout-method")
+def update_payout_method(
+    body: PayoutMethodRequest,
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(
+                "UPDATE owner SET payout_method = %s WHERE user_id = %s",
+                (body.payout_method, user.user_id),
+            )
+    return {"payout_method": body.payout_method}
+
+
 @router.get("/sites")
 def list_sites(
     user: CurrentUser = Depends(require_owner),
