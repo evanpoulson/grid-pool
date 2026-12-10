@@ -41,6 +41,17 @@ export function SitesPage() {
     }
   };
 
+  const handleDelete = async (site: Site) => {
+    if (!window.confirm(`Delete the site at ${site.street}?`)) return;
+    setError(null);
+    try {
+      await ownerApi.deleteSite(site.site_id);
+      setSites(sites.filter((s) => s.site_id !== site.site_id));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not delete site");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">My Sites</h1>
@@ -57,15 +68,27 @@ export function SitesPage() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {sites.map((site) => (
-              <li key={site.site_id} className="py-3 text-sm">
-                <p className="font-medium text-slate-900">{site.street}</p>
-                <p className="text-slate-600">
-                  {site.city}, {site.postal_code}
-                  <span className="mx-2 text-slate-300">|</span>
-                  <span className="capitalize">{site.site_type}</span>
-                  <span className="mx-2 text-slate-300">|</span>
-                  {site.device_count} {site.device_count === 1 ? "device" : "devices"}
-                </p>
+              <li
+                key={site.site_id}
+                className="flex items-center justify-between gap-4 py-3 text-sm"
+              >
+                <div>
+                  <p className="font-medium text-slate-900">{site.street}</p>
+                  <p className="text-slate-600">
+                    {site.city}, {site.postal_code}
+                    <span className="mx-2 text-slate-300">|</span>
+                    <span className="capitalize">{site.site_type}</span>
+                    <span className="mx-2 text-slate-300">|</span>
+                    {site.device_count} {site.device_count === 1 ? "device" : "devices"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(site)}
+                  className="text-xs font-medium text-red-600 hover:underline"
+                >
+                  Delete
+                </button>
               </li>
             ))}
           </ul>
