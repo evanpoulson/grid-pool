@@ -367,6 +367,19 @@ export function DevicesPage() {
     }
   };
 
+  const handleRetire = async (device: Device) => {
+    const confirmed = window.confirm(
+      `Retire ${device.serial_number}? It will leave its portfolio and can't be switched back on. Its readings and payment history are kept.`
+    );
+    if (!confirmed) return;
+    setError(null);
+    try {
+      replaceDevice(await ownerApi.retireDevice(device.serial_number));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not retire device");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">My Devices</h1>
@@ -385,7 +398,10 @@ export function DevicesPage() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {devices.map((device) => (
-              <li key={device.serial_number} className="py-4 text-sm">
+              <li
+                key={device.serial_number}
+                className={`py-4 text-sm ${device.status === "retired" ? "opacity-60" : ""}`}
+              >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-medium text-slate-900">
                     {device.manufacturer} {device.model}
@@ -423,6 +439,13 @@ export function DevicesPage() {
                       className="text-xs font-medium text-emerald-700 hover:underline"
                     >
                       {device.status === "online" ? "Switch offline" : "Switch online"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRetire(device)}
+                      className="text-xs font-medium text-red-600 hover:underline"
+                    >
+                      Retire
                     </button>
                   </div>
                 )}

@@ -140,6 +140,10 @@ export const ownerApi = {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }),
+  retireDevice: (serial: string) =>
+    apiFetch<Device>(`/api/owner/devices/${encodeURIComponent(serial)}/retire`, {
+      method: "POST",
+    }),
   updatePayoutMethod: (payout_method: PayoutMethod) =>
     apiFetch<{ payout_method: PayoutMethod }>("/api/owner/payout-method", {
       method: "PATCH",
