@@ -1,7 +1,27 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ApiError } from "../api/client";
+import { ApiError, type PayoutMethod } from "../api/client";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { Banner } from "../components/ui/Banner";
+import { Button } from "../components/ui/Button";
+import { TextField } from "../components/ui/Field";
+import { Logo } from "../components/ui/Logo";
+import { Segmented } from "../components/ui/Segmented";
 import { useAuth } from "../context/AuthContext";
+
+function Section({ number, title, children }: { number: number; title: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-4">
+      <legend className="mb-4 flex items-center gap-2.5 text-[19px] font-semibold leading-6">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-sm text-link">
+          {number}
+        </span>
+        {title}
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
 
 export function OwnerSignupPage() {
   const { signupOwner } = useAuth();
@@ -12,15 +32,14 @@ export function OwnerSignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [payoutMethod, setPayoutMethod] = useState<"direct_deposit" | "e_transfer" | "cheque">(
-    "e_transfer"
-  );
+  const [payoutMethod, setPayoutMethod] = useState<PayoutMethod>("e_transfer");
   const [siteType, setSiteType] = useState<"residential" | "commercial">("residential");
   const [street, setStreet] = useState("");
   const [city, setCity] = useState("Calgary");
   const [postalCode, setPostalCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -43,197 +62,155 @@ export function OwnerSignupPage() {
       });
       navigate("/owner");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not create account");
+      setError(err instanceof ApiError ? err.message : "Could not create your account. Try again.");
+      errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-8">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <Link to="/" className="text-xs font-medium text-slate-500 hover:text-slate-800">
-          Back to GridPool
+    <div className="min-h-screen">
+      <header className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-4 py-4 md:px-8">
+        <Link to="/">
+          <Logo />
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Owner Sign Up</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Your account and first site are registered together.
-        </p>
+        <ThemeToggle />
+      </header>
 
-        {error && (
-          <div role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {error}
+      <main className="mx-auto max-w-[640px] px-4 pb-28 pt-2 md:pb-16">
+        <div className="md:rounded-[20px] md:border md:border-border md:bg-surface md:p-9">
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.02em] md:text-[34px] md:leading-10">
+            Create your owner account
+          </h1>
+          <p className="mt-1 text-muted">Your account and your first site are set up together.</p>
+
+          <div ref={errorRef} className="mt-5">
+            {error && <Banner tone="err">{error}</Banner>}
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="first-name" className="block text-sm font-medium text-slate-700">
-                First name
-              </label>
-              <input
-                id="first-name"
+          <form id="signup-form" onSubmit={handleSubmit} className="mt-2 flex flex-col gap-8">
+            <Section number={1} title="About you">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField
+                  label="First name"
+                  required
+                  autoComplete="given-name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+                <TextField
+                  label="Last name"
+                  required
+                  autoComplete="family-name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                />
+              </div>
+              <TextField
+                label="Email"
+                type="email"
                 required
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
-            </div>
-            <div>
-              <label htmlFor="last-name" className="block text-sm font-medium text-slate-700">
-                Last name
-              </label>
-              <input
-                id="last-name"
+              <TextField
+                label="Password"
+                type="password"
                 required
-                autoComplete="family-name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                minLength={6}
+                autoComplete="new-password"
+                hint="6+ characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="signup-email" className="block text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="signup-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700">
-              Password (min 6 chars)
-            </label>
-            <input
-              id="signup-password"
-              type="password"
-              minLength={6}
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="signup-phone" className="block text-sm font-medium text-slate-700">
-                Phone (optional)
-              </label>
-              <input
-                id="signup-phone"
+              <TextField
+                label="Phone (optional)"
                 type="tel"
                 autoComplete="tel"
                 placeholder="403-555-0199"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
-            </div>
-            <div>
-              <label htmlFor="payout-method" className="block text-sm font-medium text-slate-700">
-                Payout method
-              </label>
-              <select
-                id="payout-method"
+            </Section>
+
+            <Section number={2} title="How should we pay you?">
+              <Segmented
+                label="Payout method"
                 value={payoutMethod}
-                onChange={(e) =>
-                  setPayoutMethod(e.target.value as "direct_deposit" | "e_transfer" | "cheque")
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="e_transfer">e-Transfer</option>
-                <option value="direct_deposit">Direct Deposit</option>
-                <option value="cheque">Cheque</option>
-              </select>
-            </div>
-          </div>
+                onChange={setPayoutMethod}
+                options={[
+                  { value: "e_transfer", label: "e-Transfer" },
+                  { value: "direct_deposit", label: "Direct deposit" },
+                  { value: "cheque", label: "Cheque" },
+                ]}
+              />
+              <p className="-mt-1 text-[13px] leading-[18px] text-muted">
+                You can change this later in Profile.
+              </p>
+            </Section>
 
-          <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
-            <legend className="px-1 text-sm font-semibold text-slate-800">First Site</legend>
-
-            <div>
-              <label htmlFor="site-type" className="block text-sm font-medium text-slate-700">
-                Site type
-              </label>
-              <select
-                id="site-type"
+            <Section number={3} title="Your first site">
+              <Segmented
+                label="Site type"
                 value={siteType}
-                onChange={(e) => setSiteType(e.target.value as "residential" | "commercial")}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-              >
-                <option value="residential">Residential</option>
-                <option value="commercial">Commercial</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="site-street" className="block text-sm font-medium text-slate-700">
-                Street address
-              </label>
-              <input
-                id="site-street"
+                onChange={setSiteType}
+                options={[
+                  { value: "residential", label: "Residential" },
+                  { value: "commercial", label: "Commercial" },
+                ]}
+              />
+              <TextField
+                label="Street address"
                 required
                 autoComplete="street-address"
                 placeholder="702 Juniper Bend NE"
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="site-city" className="block text-sm font-medium text-slate-700">
-                  City
-                </label>
-                <input
-                  id="site-city"
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField
+                  label="City"
                   required
                   autoComplete="address-level2"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
-              </div>
-              <div>
-                <label htmlFor="site-postal" className="block text-sm font-medium text-slate-700">
-                  Postal code
-                </label>
-                <input
-                  id="site-postal"
+                <TextField
+                  label="Postal code"
                   required
                   autoComplete="postal-code"
+                  autoCapitalize="characters"
                   placeholder="T3J 1K8"
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
                 />
               </div>
-            </div>
-          </fieldset>
+            </Section>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-          >
-            {submitting ? "Creating account..." : "Create Owner Account"}
-          </button>
-        </form>
+            {/* phones get a sticky submit bar at the bottom instead */}
+            <div className="hidden md:block">
+              <Button type="submit" full loading={submitting}>
+                Create account
+              </Button>
+            </div>
+          </form>
+
+          <p className="mt-6 text-center text-muted">
+            Already have an account?{" "}
+            <Link to="/login/owner" className="font-medium text-link hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </main>
+
+      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-surface px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 md:hidden">
+        <Button type="submit" form="signup-form" full loading={submitting}>
+          Create account
+        </Button>
       </div>
-    </main>
+    </div>
   );
 }
