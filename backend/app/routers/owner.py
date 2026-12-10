@@ -120,3 +120,46 @@ def delete_site(
             cur.execute("DELETE FROM site WHERE site_id = %s", (site_id,))
 
     return {"ok": True}
+
+
+DEVICE_SELECT = """
+    SELECT d.serial_number, d.manufacturer, d.model, d.rated_power_kw, d.install_date,
+           d.status, d.site_id, s.street AS site_street,
+           CASE
+               WHEN b.serial_number IS NOT NULL THEN 'battery'
+               WHEN sa.serial_number IS NOT NULL THEN 'solar_array'
+               WHEN ev.serial_number IS NOT NULL THEN 'ev_charger'
+           END AS device_type,
+           b.energy_capacity_kwh, b.state_of_charge,
+           sa.panel_count, sa.peak_output_kw,
+           ev.max_charge_kw, ev.is_bidirectional,
+           COALESCE(v.result, 'pending') AS verification_status,
+           v.notes AS verification_notes,
+           v.verified_on,
+           p.portfolio_name
+    FROM device d
+    JOIN site s ON s.site_id = d.site_id
+    LEFT JOIN battery b ON b.serial_number = d.serial_number
+    LEFT JOIN solar_array sa ON sa.serial_number = d.serial_number
+    LEFT JOIN ev_charger ev ON ev.serial_number = d.serial_number
+    LEFT JOIN LATERAL (
+        SELECT dv.result, dv.notes, dv.verified_on
+        FROM device_verification dv
+        WHERE dv.serial_number = d.serial_number
+        ORDER BY dv.verified_on DESC, dv.verification_id DESC
+        LIMIT 1
+    ) v ON TRUE
+    LEFT JOIN enrollment e ON e.serial_number = d.serial_number AND e.ended_at IS NULL
+    LEFT JOIN portfolio p ON p.portfolio_id = e.portfolio_id
+    WHERE s.owner_id = %s
+"""
+
+
+@router.get("/devices")
+def list_devices(
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    with conn.cursor() as cur:
+        cur.execute(DEVICE_SELECT + " ORDER BY s.site_id, d.install_date", (user.user_id,))
+        return cur.fetchall()
