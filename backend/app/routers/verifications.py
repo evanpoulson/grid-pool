@@ -110,3 +110,29 @@ def record_verification(
                 (serial, user.user_id, body.result, notes),
             )
             return cur.fetchone()
+
+
+@router.get("/devices/{serial_number}/verifications")
+def device_verifications(
+    serial_number: str,
+    _user: CurrentUser = Depends(require_operator),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    serial = _format_serial(serial_number)
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM device WHERE serial_number = %s", (serial,))
+        if not cur.fetchone():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
+
+        cur.execute(
+            """
+            SELECT dv.verification_id, dv.verified_on, dv.result, dv.notes,
+                   u.first_name || ' ' || u.last_name AS operator_name
+            FROM device_verification dv
+            JOIN app_user u ON u.user_id = dv.operator_id
+            WHERE dv.serial_number = %s
+            ORDER BY dv.verified_on DESC, dv.verification_id DESC
+            """,
+            (serial,),
+        )
+        return cur.fetchall()
