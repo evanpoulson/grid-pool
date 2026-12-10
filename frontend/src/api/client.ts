@@ -190,3 +190,47 @@ export interface NewDevicePayload {
   max_charge_kw?: number;
   is_bidirectional?: boolean;
 }
+
+export interface QueueDevice {
+  serial_number: string;
+  manufacturer: string;
+  model: string;
+  rated_power_kw: number;
+  install_date: string;
+  status: "online" | "offline";
+  site_street: string;
+  site_city: string;
+  owner_id: number;
+  owner_name: string;
+  device_type: DeviceType;
+  energy_capacity_kwh: number | null;
+  panel_count: number | null;
+  peak_output_kw: number | null;
+  max_charge_kw: number | null;
+  is_bidirectional: boolean | null;
+  verification_status: "pending" | "rejected";
+  verification_notes: string | null;
+  verified_on: string | null;
+  same_model_serials: string[];
+}
+
+export interface VerificationEntry {
+  verification_id: number;
+  verified_on: string;
+  result: "approved" | "rejected";
+  notes: string | null;
+  operator_name: string;
+}
+
+export const verificationApi = {
+  queue: () => apiFetch<QueueDevice[]>("/api/operator/verifications/queue"),
+  history: (serial: string) =>
+    apiFetch<VerificationEntry[]>(
+      `/api/operator/devices/${encodeURIComponent(serial)}/verifications`
+    ),
+  record: (serial_number: string, result: "approved" | "rejected", notes: string) =>
+    apiFetch<VerificationEntry>("/api/operator/verifications", {
+      method: "POST",
+      body: JSON.stringify({ serial_number, result, notes }),
+    }),
+};
