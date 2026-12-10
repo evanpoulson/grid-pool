@@ -353,6 +353,20 @@ export function DevicesPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const replaceDevice = (updated: Device) => {
+    setDevices(devices.map((d) => (d.serial_number === updated.serial_number ? updated : d)));
+  };
+
+  const handleToggleStatus = async (device: Device) => {
+    setError(null);
+    try {
+      const next = device.status === "online" ? "offline" : "online";
+      replaceDevice(await ownerApi.setDeviceStatus(device.serial_number, next));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not change device status");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">My Devices</h1>
@@ -400,6 +414,17 @@ export function DevicesPage() {
                   <p className="mt-1 text-xs text-slate-500">
                     Operator note: {device.verification_notes}
                   </p>
+                )}
+                {device.status !== "retired" && (
+                  <div className="mt-2 flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleStatus(device)}
+                      className="text-xs font-medium text-emerald-700 hover:underline"
+                    >
+                      {device.status === "online" ? "Switch offline" : "Switch online"}
+                    </button>
+                  </div>
                 )}
               </li>
             ))}
