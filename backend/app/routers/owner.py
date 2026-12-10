@@ -7,7 +7,7 @@ from datetime import date
 import re
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 import psycopg
 from pydantic import BaseModel, Field
 
@@ -343,3 +343,38 @@ def retire_device(
             )
             cur.execute(DEVICE_SELECT + " AND d.serial_number = %s", (user.user_id, serial))
             return cur.fetchone()
+
+
+@router.get("/devices/{serial_number}/readings")
+def device_readings(
+    serial_number: str,
+    limit: int = Query(default=100, ge=1, le=1000),
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    serial = _format_serial(serial_number)
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT 1 FROM device d
+            JOIN site s ON s.site_id = d.site_id
+            WHERE d.serial_number = %s AND s.owner_id = %s
+            """,
+            (serial, user.user_id),
+        )
+        if not cur.fetchone():
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
+
+        cur.execute(
+            """
+            SELECT r.reading_time, r.power_kw, r.energy_kwh, r.interval_id,
+                   i.start_time AS interval_start, i.end_time AS interval_end
+            FROM reading r
+            JOIN dispatch_interval i ON i.interval_id = r.interval_id
+            WHERE r.serial_number = %s
+            ORDER BY r.reading_time DESC
+            LIMIT %s
+            """,
+            (serial, limit),
+        )
+        return cur.fetchall()
