@@ -144,6 +144,8 @@ export const ownerApi = {
     apiFetch<Device>(`/api/owner/devices/${encodeURIComponent(serial)}/retire`, {
       method: "POST",
     }),
+  deviceReadings: (serial: string) =>
+    apiFetch<Reading[]>(`/api/owner/devices/${encodeURIComponent(serial)}/readings`),
   updatePayoutMethod: (payout_method: PayoutMethod) =>
     apiFetch<{ payout_method: PayoutMethod }>("/api/owner/payout-method", {
       method: "PATCH",
@@ -173,6 +175,15 @@ export interface Device {
   verification_notes: string | null;
   verified_on: string | null;
   portfolio_name: string | null;
+}
+
+export interface Reading {
+  reading_time: string;
+  power_kw: number;
+  energy_kwh: number;
+  interval_id: number;
+  interval_start: string;
+  interval_end: string;
 }
 
 export interface NewDevicePayload {

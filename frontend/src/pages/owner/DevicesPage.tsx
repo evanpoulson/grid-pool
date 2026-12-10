@@ -5,6 +5,7 @@ import {
   type Device,
   type DeviceType,
   type NewDevicePayload,
+  type Reading,
   type Site,
 } from "../../api/client";
 
@@ -29,6 +30,64 @@ function subtypeDetails(device: Device) {
     return `${device.panel_count} panels, ${device.peak_output_kw} kW peak`;
   }
   return `${device.max_charge_kw} kW max charge${device.is_bidirectional ? ", bidirectional" : ""}`;
+}
+
+function formatTime(value: string) {
+  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function ReadingsList({ serial }: { serial: string }) {
+  const [readings, setReadings] = useState<Reading[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    ownerApi
+      .deviceReadings(serial)
+      .then(setReadings)
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load readings"));
+  }, [serial]);
+
+  if (error) return <p className="mt-2 text-xs text-red-700">{error}</p>;
+  if (readings === null) return <p className="mt-2 text-xs text-slate-500">Loading readings...</p>;
+  if (readings.length === 0) {
+    return (
+      <p className="mt-2 text-xs text-slate-500">
+        No readings yet. They show up after the device is dispatched in a market interval.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-2 overflow-x-auto">
+      <table className="w-full text-left text-xs">
+        <thead className="text-slate-500">
+          <tr>
+            <th className="py-1 pr-4 font-medium">Interval</th>
+            <th className="py-1 pr-4 font-medium">Reading time</th>
+            <th className="py-1 pr-4 text-right font-medium">Power (kW)</th>
+            <th className="py-1 text-right font-medium">Energy (kWh)</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 text-slate-700">
+          {readings.map((r) => (
+            <tr key={r.reading_time}>
+              <td className="py-1 pr-4">
+                #{r.interval_id} · {formatTime(r.interval_start)}
+              </td>
+              <td className="py-1 pr-4">{formatTime(r.reading_time)}</td>
+              <td className="py-1 pr-4 text-right">{r.power_kw}</td>
+              <td className={`py-1 text-right ${r.energy_kwh < 0 ? "text-red-700" : ""}`}>
+                {r.energy_kwh}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-1 text-xs text-slate-500">
+        Positive values are energy sent to the grid, negative values are energy the device drew.
+      </p>
+    </div>
+  );
 }
 
 const inputClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
@@ -344,6 +403,7 @@ export function DevicesPage() {
   const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [openReadings, setOpenReadings] = useState<string | null>(null);
 
   useEffect(() => {
     ownerApi
@@ -430,6 +490,20 @@ export function DevicesPage() {
                   <p className="mt-1 text-xs text-slate-500">
                     Operator note: {device.verification_notes}
                   </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenReadings(
+                      openReadings === device.serial_number ? null : device.serial_number
+                    )
+                  }
+                  className="mt-2 text-xs font-medium text-slate-600 hover:underline"
+                >
+                  {openReadings === device.serial_number ? "Hide readings" : "Show readings"}
+                </button>
+                {openReadings === device.serial_number && (
+                  <ReadingsList serial={device.serial_number} />
                 )}
                 {device.status !== "retired" && (
                   <div className="mt-2 flex gap-3">
