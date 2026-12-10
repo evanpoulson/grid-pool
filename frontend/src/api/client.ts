@@ -1,0 +1,103 @@
+export interface UserProfile {
+  user_id: number;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: "owner" | "operator";
+  access_level?: "view_only" | "full" | null;
+  job_title?: string | null;
+  payout_method?: "direct_deposit" | "e_transfer" | "cheque" | null;
+  phones: string[];
+}
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const res = await fetch(path, {
+    ...init,
+    headers,
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") {
+        message = data.detail;
+      } else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
+        message = data.detail[0].msg;
+      }
+    } catch {
+      // keep default status message
+    }
+    throw new ApiError(res.status, message);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return res.json() as Promise<T>;
+}
+
+export interface OwnerSignupPayload {
+  email: string;
+  password: string;
+  first_name: string;
+  last_name: string;
+  payout_method: "direct_deposit" | "e_transfer" | "cheque";
+  phone_number?: string;
+  site: {
+    site_type: "residential" | "commercial";
+    street: string;
+    city: string;
+    postal_code: string;
+  };
+}
+
+export const authApi = {
+  me: () => apiFetch<UserProfile>("/api/me"),
+  loginOwner: (email: string, password: string) =>
+    apiFetch<{ user: UserProfile }>("/api/auth/owner/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  loginOperator: (email: string, password: string) =>
+    apiFetch<{ user: UserProfile }>("/api/auth/operator/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  signupOwner: (payload: OwnerSignupPayload) =>
+    apiFetch<{ user: UserProfile; site_id: number }>("/api/auth/owner/signup", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  logout: () => apiFetch<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
+  updateProfile: (payload: { email?: string; first_name?: string; last_name?: string }) =>
+    apiFetch<UserProfile>("/api/me", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  addPhone: (phone_number: string) =>
+    apiFetch<{ phones: string[] }>("/api/me/phones", {
+      method: "POST",
+      body: JSON.stringify({ phone_number }),
+    }),
+  deletePhone: (phone_number: string) =>
+    apiFetch<{ phones: string[] }>(`/api/me/phones/${encodeURIComponent(phone_number)}`, {
+      method: "DELETE",
+    }),
+  deactivate: () => apiFetch<{ ok: boolean }>("/api/me/deactivate", { method: "POST" }),
+};

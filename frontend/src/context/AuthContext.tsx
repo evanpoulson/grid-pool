@@ -1,0 +1,74 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { authApi, type OwnerSignupPayload, type UserProfile } from "../api/client";
+
+interface AuthContextValue {
+  user: UserProfile | null;
+  loading: boolean;
+  refreshUser: () => Promise<void>;
+  loginOwner: (email: string, password: string) => Promise<UserProfile>;
+  loginOperator: (email: string, password: string) => Promise<UserProfile>;
+  signupOwner: (payload: OwnerSignupPayload) => Promise<UserProfile>;
+  logout: () => Promise<void>;
+  setUser: (user: UserProfile | null) => void;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const refreshUser = async () => {
+    try {
+      const profile = await authApi.me();
+      setUser(profile);
+    } catch {
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void refreshUser();
+  }, []);
+
+  const loginOwner = async (email: string, password: string) => {
+    const res = await authApi.loginOwner(email, password);
+    setUser(res.user);
+    return res.user;
+  };
+
+  const loginOperator = async (email: string, password: string) => {
+    const res = await authApi.loginOperator(email, password);
+    setUser(res.user);
+    return res.user;
+  };
+
+  const signupOwner = async (payload: OwnerSignupPayload) => {
+    const res = await authApi.signupOwner(payload);
+    setUser(res.user);
+    return res.user;
+  };
+
+  const logout = async () => {
+    await authApi.logout();
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{ user, loading, refreshUser, loginOwner, loginOperator, signupOwner, logout, setUser }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+  return ctx;
+}
