@@ -101,3 +101,37 @@ export const authApi = {
     }),
   deactivate: () => apiFetch<{ ok: boolean }>("/api/me/deactivate", { method: "POST" }),
 };
+
+export type PayoutMethod = "direct_deposit" | "e_transfer" | "cheque";
+
+export interface Site {
+  site_id: number;
+  site_type: "residential" | "commercial";
+  street: string;
+  city: string;
+  postal_code: string;
+  device_count: number;
+}
+
+export interface NewSitePayload {
+  site_type: "residential" | "commercial";
+  street: string;
+  city: string;
+  postal_code: string;
+}
+
+export const ownerApi = {
+  sites: () => apiFetch<Site[]>("/api/owner/sites"),
+  addSite: (payload: NewSitePayload) =>
+    apiFetch<Site>("/api/owner/sites", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteSite: (siteId: number) =>
+    apiFetch<{ ok: boolean }>(`/api/owner/sites/${siteId}`, { method: "DELETE" }),
+  updatePayoutMethod: (payout_method: PayoutMethod) =>
+    apiFetch<{ payout_method: PayoutMethod }>("/api/owner/payout-method", {
+      method: "PATCH",
+      body: JSON.stringify({ payout_method }),
+    }),
+};
