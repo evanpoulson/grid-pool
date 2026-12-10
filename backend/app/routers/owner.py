@@ -310,3 +310,36 @@ def set_device_status(
             )
             cur.execute(DEVICE_SELECT + " AND d.serial_number = %s", (user.user_id, serial))
             return cur.fetchone()
+
+
+@router.post("/devices/{serial_number}/retire")
+def retire_device(
+    serial_number: str,
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    serial = _format_serial(serial_number)
+
+    with conn.transaction():
+        with conn.cursor() as cur:
+            current = _lock_owned_device(cur, serial, user.user_id)
+            if current == "retired":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This device is already retired",
+                )
+            cur.execute(
+                "UPDATE device SET status = 'retired' WHERE serial_number = %s",
+                (serial,),
+            )
+            # leaving the portfolio keeps the old enrollment row as history
+            cur.execute(
+                """
+                UPDATE enrollment
+                SET ended_at = CURRENT_TIMESTAMP
+                WHERE serial_number = %s AND ended_at IS NULL
+                """,
+                (serial,),
+            )
+            cur.execute(DEVICE_SELECT + " AND d.serial_number = %s", (user.user_id, serial))
+            return cur.fetchone()
