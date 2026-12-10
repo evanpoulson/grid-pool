@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
-import { ApiError, ownerApi, type Device } from "../../api/client";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  ApiError,
+  ownerApi,
+  type Device,
+  type DeviceType,
+  type NewDevicePayload,
+  type Site,
+} from "../../api/client";
 
 const TYPE_LABELS: Record<Device["device_type"], string> = {
   battery: "Battery",
@@ -22,6 +29,315 @@ function subtypeDetails(device: Device) {
     return `${device.panel_count} panels, ${device.peak_output_kw} kW peak`;
   }
   return `${device.max_charge_kw} kW max charge${device.is_bidirectional ? ", bidirectional" : ""}`;
+}
+
+const inputClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
+const labelClass = "block text-sm font-medium text-slate-700";
+
+function RegisterDeviceForm({ onRegistered }: { onRegistered: (device: Device) => void }) {
+  const [sites, setSites] = useState<Site[]>([]);
+  const [deviceType, setDeviceType] = useState<DeviceType>("battery");
+  const [serial, setSerial] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+  const [model, setModel] = useState("");
+  const [ratedPower, setRatedPower] = useState("");
+  const [installDate, setInstallDate] = useState("");
+  const [siteId, setSiteId] = useState("");
+
+  const [capacity, setCapacity] = useState("");
+  const [stateOfCharge, setStateOfCharge] = useState("");
+  const [panelCount, setPanelCount] = useState("");
+  const [peakOutput, setPeakOutput] = useState("");
+  const [maxCharge, setMaxCharge] = useState("");
+  const [bidirectional, setBidirectional] = useState(false);
+
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    ownerApi.sites().then((data) => {
+      setSites(data);
+      if (data.length > 0) setSiteId(String(data[0].site_id));
+    });
+  }, []);
+
+  const cleanSerial = serial.replace(/\s+/g, "").toUpperCase();
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    const payload: NewDevicePayload = {
+      device_type: deviceType,
+      serial_number: serial,
+      manufacturer,
+      model,
+      rated_power_kw: Number(ratedPower),
+      install_date: installDate,
+      site_id: Number(siteId),
+    };
+    if (deviceType === "battery") {
+      payload.energy_capacity_kwh = Number(capacity);
+      if (stateOfCharge !== "") payload.state_of_charge = Number(stateOfCharge);
+    } else if (deviceType === "solar_array") {
+      payload.panel_count = Number(panelCount);
+      payload.peak_output_kw = Number(peakOutput);
+    } else {
+      payload.max_charge_kw = Number(maxCharge);
+      payload.is_bidirectional = bidirectional;
+    }
+
+    setSaving(true);
+    try {
+      const device = await ownerApi.registerDevice(payload);
+      onRegistered(device);
+      setSerial("");
+      setManufacturer("");
+      setModel("");
+      setRatedPower("");
+      setCapacity("");
+      setStateOfCharge("");
+      setPanelCount("");
+      setPeakOutput("");
+      setMaxCharge("");
+      setBidirectional(false);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not register device");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+      <h2 className="text-base font-semibold text-slate-900">Register a device</h2>
+      <p className="mt-1 text-sm text-slate-600">
+        New devices start offline until an operator checks the serial against the nameplate.
+      </p>
+
+      {error && (
+        <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="device-type" className={labelClass}>
+              Device type
+            </label>
+            <select
+              id="device-type"
+              value={deviceType}
+              onChange={(e) => setDeviceType(e.target.value as DeviceType)}
+              className={`${inputClass} bg-white`}
+            >
+              <option value="battery">Battery</option>
+              <option value="solar_array">Solar array</option>
+              <option value="ev_charger">EV charger</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="device-site" className={labelClass}>
+              Site
+            </label>
+            <select
+              id="device-site"
+              required
+              value={siteId}
+              onChange={(e) => setSiteId(e.target.value)}
+              className={`${inputClass} bg-white`}
+            >
+              {sites.map((site) => (
+                <option key={site.site_id} value={site.site_id}>
+                  {site.street}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="device-serial" className={labelClass}>
+            Serial number
+          </label>
+          <input
+            id="device-serial"
+            required
+            placeholder="TSL-PW3-004417"
+            value={serial}
+            onChange={(e) => setSerial(e.target.value)}
+            className={`${inputClass} font-mono`}
+          />
+          {cleanSerial && cleanSerial !== serial && (
+            <p className="mt-1 text-xs text-slate-500">
+              Saved as <span className="font-mono">{cleanSerial}</span>
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="device-manufacturer" className={labelClass}>
+              Manufacturer
+            </label>
+            <input
+              id="device-manufacturer"
+              required
+              value={manufacturer}
+              onChange={(e) => setManufacturer(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="device-model" className={labelClass}>
+              Model
+            </label>
+            <input
+              id="device-model"
+              required
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="device-power" className={labelClass}>
+              Rated power (kW)
+            </label>
+            <input
+              id="device-power"
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              value={ratedPower}
+              onChange={(e) => setRatedPower(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="device-install" className={labelClass}>
+              Install date
+            </label>
+            <input
+              id="device-install"
+              type="date"
+              required
+              value={installDate}
+              onChange={(e) => setInstallDate(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        {deviceType === "battery" && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="battery-capacity" className={labelClass}>
+                Energy capacity (kWh)
+              </label>
+              <input
+                id="battery-capacity"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={capacity}
+                onChange={(e) => setCapacity(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="battery-soc" className={labelClass}>
+                State of charge % (optional)
+              </label>
+              <input
+                id="battery-soc"
+                type="number"
+                min="0"
+                max="100"
+                value={stateOfCharge}
+                onChange={(e) => setStateOfCharge(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        )}
+
+        {deviceType === "solar_array" && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="solar-panels" className={labelClass}>
+                Panel count
+              </label>
+              <input
+                id="solar-panels"
+                type="number"
+                min="1"
+                required
+                value={panelCount}
+                onChange={(e) => setPanelCount(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="solar-peak" className={labelClass}>
+                Peak output (kW)
+              </label>
+              <input
+                id="solar-peak"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={peakOutput}
+                onChange={(e) => setPeakOutput(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        )}
+
+        {deviceType === "ev_charger" && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="ev-max" className={labelClass}>
+                Max charge rate (kW)
+              </label>
+              <input
+                id="ev-max"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={maxCharge}
+                onChange={(e) => setMaxCharge(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={bidirectional}
+                onChange={(e) => setBidirectional(e.target.checked)}
+              />
+              Bidirectional (can send power back to the grid)
+            </label>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {saving ? "Registering..." : "Register device"}
+        </button>
+      </form>
+    </section>
+  );
 }
 
 export function DevicesPage() {
@@ -90,6 +406,8 @@ export function DevicesPage() {
           </ul>
         )}
       </section>
+
+      <RegisterDeviceForm onRegistered={(device) => setDevices([...devices, device])} />
     </div>
   );
 }
