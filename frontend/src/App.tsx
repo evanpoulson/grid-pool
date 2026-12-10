@@ -1,0 +1,59 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Layout } from "./components/Layout";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { LandingPage } from "./pages/LandingPage";
+import { OperatorLoginPage } from "./pages/OperatorLoginPage";
+import { OwnerLoginPage } from "./pages/OwnerLoginPage";
+import { OwnerSignupPage } from "./pages/OwnerSignupPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { DevicesPage } from "./pages/owner/DevicesPage";
+import { OwnerDashboardPage } from "./pages/owner/OwnerDashboardPage";
+import { PaymentsPage } from "./pages/owner/PaymentsPage";
+import { SitesPage } from "./pages/owner/SitesPage";
+import { IntervalsPage } from "./pages/operator/IntervalsPage";
+import { OperatorDashboardPage } from "./pages/operator/OperatorDashboardPage";
+import { OperatorPaymentsPage } from "./pages/operator/OperatorPaymentsPage";
+import { OperatorsPage } from "./pages/operator/OperatorsPage";
+import { PortfoliosPage } from "./pages/operator/PortfoliosPage";
+import { ReportsPage } from "./pages/operator/ReportsPage";
+import { VerificationQueuePage } from "./pages/operator/VerificationQueuePage";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login/owner" element={<OwnerLoginPage />} />
+      <Route path="/signup/owner" element={<OwnerSignupPage />} />
+      <Route path="/login/operator" element={<OperatorLoginPage />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute role="owner" />}>
+        <Route element={<Layout />}>
+          <Route path="/owner" element={<OwnerDashboardPage />} />
+          <Route path="/owner/sites" element={<SitesPage />} />
+          <Route path="/owner/devices" element={<DevicesPage />} />
+          <Route path="/owner/payments" element={<PaymentsPage />} />
+        </Route>
+      </Route>
+
+      <Route element={<ProtectedRoute role="operator" />}>
+        <Route element={<Layout />}>
+          <Route path="/operator" element={<OperatorDashboardPage />} />
+          <Route path="/operator/verifications" element={<VerificationQueuePage />} />
+          <Route path="/operator/portfolios" element={<PortfoliosPage />} />
+          <Route path="/operator/intervals" element={<IntervalsPage />} />
+          <Route path="/operator/payments" element={<OperatorPaymentsPage />} />
+          <Route path="/operator/reports" element={<ReportsPage />} />
+          <Route path="/operator/users" element={<OperatorsPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
