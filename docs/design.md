@@ -233,7 +233,7 @@ On the Devices table, Status and Verification are two separate columns. The prio
 | desktop | 1024–1279 (`lg`) | Full 248px sidebar | Main column; side panels stack under their table |
 | wide | ≥ 1280 (`xl`) | Full sidebar | Side panels sit beside their table; the Overview right rail shows |
 
-The main content max width is 1200 at `xl` (Overview can go to 1320 because of the rail), left-aligned next to the sidebar. Page padding is 16 on phone, 24 on tablet and 40×36 on desktop.
+The main content max width is 1200 at `xl` (Overview can go to 1320 because of the rail), centred in the space next to the sidebar. Page padding is 16 on phone, 24 on tablet and 40×36 on desktop.
 
 ### 4.2 App shell
 
