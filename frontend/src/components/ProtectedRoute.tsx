@@ -10,8 +10,12 @@ export function ProtectedRoute({ role }: ProtectedRouteProps) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
-        Loading session...
+      <div className="flex min-h-screen items-center justify-center gap-3 text-muted" role="status">
+        <span
+          aria-hidden="true"
+          className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-r-transparent"
+        />
+        Loading your account...
       </div>
     );
   }
