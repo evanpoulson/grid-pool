@@ -205,6 +205,16 @@ def register_device(
     conn: psycopg.Connection = Depends(get_conn),
 ):
     serial = _format_serial(body.serial_number)
+    if body.install_date > date.today():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Install date can't be in the future",
+        )
+    if body.install_date.year < 1990:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Install date should be 1990 or later",
+        )
 
     missing = {
         "battery": [("energy_capacity_kwh", "Energy capacity")],
