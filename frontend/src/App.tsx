@@ -10,6 +10,7 @@ import { DeviceDetailPage } from "./pages/owner/DeviceDetailPage";
 import { DevicesPage } from "./pages/owner/DevicesPage";
 import { DispatchesPage } from "./pages/owner/DispatchesPage";
 import { OwnerDashboardPage } from "./pages/owner/OwnerDashboardPage";
+import { PaymentTracePage } from "./pages/owner/PaymentTracePage";
 import { PaymentsPage } from "./pages/owner/PaymentsPage";
 import { RegisterDevicePage } from "./pages/owner/RegisterDevicePage";
 import { AddSitePage } from "./pages/owner/AddSitePage";
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/owner/devices/:serial" element={<DeviceDetailPage />} />
           <Route path="/owner/dispatches" element={<DispatchesPage />} />
           <Route path="/owner/payments" element={<PaymentsPage />} />
+          <Route path="/owner/payments/:paymentId" element={<PaymentTracePage />} />
         </Route>
       </Route>
 
