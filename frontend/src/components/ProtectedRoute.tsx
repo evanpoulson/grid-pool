@@ -6,7 +6,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ role }: ProtectedRouteProps) {
-  const { user, loading } = useAuth();
+  const { user, loading, expiredRole } = useAuth();
 
   if (loading) {
     return (
@@ -21,6 +21,9 @@ export function ProtectedRoute({ role }: ProtectedRouteProps) {
   }
 
   if (!user) {
+    if (expiredRole) {
+      return <Navigate to={`/login/${expiredRole}`} replace state={{ expired: true }} />;
+    }
     return <Navigate to="/" replace />;
   }
 
