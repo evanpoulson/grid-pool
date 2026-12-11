@@ -2,6 +2,7 @@ import {
   useId,
   useState,
   type InputHTMLAttributes,
+  type Ref,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
@@ -51,9 +52,10 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: ReactNode;
   error?: string;
+  ref?: Ref<HTMLInputElement>;
 }
 
-export function TextField({ label, hint, error, id, type = "text", className = "", ...rest }: TextFieldProps) {
+export function TextField({ label, hint, error, id, type = "text", className = "", ref, ...rest }: TextFieldProps) {
   const autoId = useId();
   const fieldId = id ?? autoId;
   const [showPassword, setShowPassword] = useState(false);
@@ -63,6 +65,7 @@ export function TextField({ label, hint, error, id, type = "text", className = "
     <FieldWrap id={fieldId} label={label} hint={hint} error={error}>
       <div className="relative">
         <input
+          ref={ref}
           id={fieldId}
           type={isPassword && showPassword ? "text" : type}
           aria-invalid={error ? true : undefined}
