@@ -19,29 +19,55 @@ export class ApiError extends Error {
   }
 }
 
+export const SESSION_EXPIRED = "gridpool:session-expired";
+
+// FastAPI's 422 messages don't say which field they're about, so add it
+function validationMessage(error: { loc?: (string | number)[]; msg: string }) {
+  const field = error.loc?.[error.loc.length - 1];
+  const msg = error.msg.replace(/^Value error, /, "");
+  if (typeof field !== "string" || field === "body") return msg;
+  const label = field.replace(/_kw$/, " (kW)").replace(/_kwh$/, " (kWh)").replace(/_/g, " ");
+  return `${label.charAt(0).toUpperCase()}${label.slice(1)}: ${msg.charAt(0).toLowerCase()}${msg.slice(1)}`;
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(path, {
-    ...init,
-    headers,
-    credentials: "include",
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new ApiError(0, "Can't reach the GridPool server. Check that the backend is running and try again.");
+  }
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let gotJson = false;
     try {
       const data = await res.json();
       if (typeof data?.detail === "string") {
         message = data.detail;
       } else if (Array.isArray(data?.detail) && data.detail[0]?.msg) {
-        message = data.detail[0].msg;
+        message = validationMessage(data.detail[0]);
       }
+      gotJson = true;
     } catch {
       // keep default status message
+    }
+    // the Vite proxy answers with a bare 5xx when the backend isn't running
+    if (res.status >= 500 && !gotJson) {
+      message = "Can't reach the GridPool server. Check that the backend is running and try again.";
+    }
+    // a session that ran out mid-use (login and signup handle their own 401s)
+    if (res.status === 401 && !path.startsWith("/api/auth/") && path !== "/api/me") {
+      window.dispatchEvent(new Event(SESSION_EXPIRED));
     }
     throw new ApiError(res.status, message);
   }

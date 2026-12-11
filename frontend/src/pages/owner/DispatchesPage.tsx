@@ -80,12 +80,14 @@ export function DispatchesPage() {
       header: "Pool price",
       align: "right",
       mobile: "hide",
+      wideOnly: true,
       render: (r) => (r.pool_price === null ? <span className="text-muted">—</span> : formatPrice(r.pool_price)),
     },
     {
       key: "status",
       header: "Interval",
       mobile: "hide",
+      wideOnly: true,
       render: (r) => {
         const pill = intervalPill(r.interval_status);
         return <Pill tone={pill.tone}>{pill.label}</Pill>;

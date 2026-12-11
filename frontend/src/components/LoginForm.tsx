@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { Banner } from "./ui/Banner";
 import { Button } from "./ui/Button";
@@ -19,6 +20,7 @@ export function LoginForm({ title, sub, rejectedMessage, onLogin, footer }: Logi
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const expired = (useLocation().state as { expired?: boolean } | null)?.expired;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,6 +50,7 @@ export function LoginForm({ title, sub, rejectedMessage, onLogin, footer }: Logi
       </div>
 
       {error && <Banner tone="err">{error}</Banner>}
+      {!error && expired && <Banner tone="info">Your session ended. Sign in again to keep going.</Banner>}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <TextField

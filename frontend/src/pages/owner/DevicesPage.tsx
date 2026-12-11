@@ -83,7 +83,7 @@ export function DevicesPage() {
       render: (d) => deviceName(d),
       sub: (d) => <span className="font-mono">{d.serial_number}</span>,
     },
-    { key: "type", header: "Type", mobile: "meta", render: (d) => typeSummary(d) },
+    { key: "type", header: "Type", mobile: "meta", wideOnly: true, render: (d) => typeSummary(d) },
     { key: "site", header: "Site", mobile: "meta", render: (d) => d.site_street },
     {
       key: "status",
@@ -117,6 +117,7 @@ export function DevicesPage() {
       key: "portfolio",
       header: "Portfolio",
       mobile: "hide",
+      wideOnly: true,
       render: (d) =>
         d.status === "retired" ? "—" : (d.portfolio_name ?? <span className="text-muted">Not enrolled</span>),
     },

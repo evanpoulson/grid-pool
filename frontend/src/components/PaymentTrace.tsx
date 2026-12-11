@@ -79,7 +79,25 @@ export function PaymentTrace({ paymentId }: { paymentId: number }) {
         </p>
       )}
 
-      <div className="overflow-x-auto">
+      {/* phones: one stacked row per device instead of a 4-column table */}
+      <ul className="tabular flex flex-col sm:hidden">
+        {trace.devices.map((d) => (
+          <li key={d.serial_number} className="flex flex-col gap-0.5 border-t border-border py-2.5">
+            <span className="font-medium">
+              {d.manufacturer} {d.model}
+            </span>
+            <span className="break-all font-mono text-[13px] text-muted">{d.serial_number}</span>
+            <span className="flex justify-between gap-3">
+              <span className="text-muted">
+                {d.energy_kwh.toFixed(2)} kWh × {d.revenue_share_pct}%
+              </span>
+              <span>${d.amount.toFixed(4)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-left">
           <thead>
             <tr className="text-[13px] leading-[18px] text-muted">
