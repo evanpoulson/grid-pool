@@ -448,3 +448,46 @@ def list_payments(
         totals = cur.fetchone()
 
     return {"payments": payments, "totals": totals}
+
+
+@router.get("/payments/{payment_id}/trace")
+def trace_payment(
+    payment_id: int,
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT p.payment_id, p.amount, p.status, p.paid_on,
+                   st.settlement_id, st.settled_on, st.interval_id, st.portfolio_id,
+                   i.start_time, i.end_time, i.pool_price,
+                   pf.portfolio_name
+            FROM payment p
+            JOIN settlement st ON st.settlement_id = p.settlement_id
+            JOIN dispatch_interval i ON i.interval_id = st.interval_id
+            JOIN portfolio pf ON pf.portfolio_id = st.portfolio_id
+            WHERE p.payment_id = %s AND p.owner_id = %s
+            """,
+            (payment_id, user.user_id),
+        )
+        payment = cur.fetchone()
+        if not payment:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payment not found")
+
+        # same rows settle_interval used to work out this payment
+        cur.execute(
+            """
+            SELECT de.serial_number, d.manufacturer, d.model,
+                   de.energy_kwh, de.revenue_share_pct,
+                   de.energy_kwh / 1000 * %s * de.revenue_share_pct / 100 AS amount
+            FROM delivered_energy de
+            JOIN device d ON d.serial_number = de.serial_number
+            WHERE de.interval_id = %s AND de.portfolio_id = %s AND de.owner_id = %s
+            ORDER BY de.serial_number
+            """,
+            (payment["pool_price"], payment["interval_id"], payment["portfolio_id"], user.user_id),
+        )
+        devices = cur.fetchall()
+
+    return {**payment, "devices": devices}
