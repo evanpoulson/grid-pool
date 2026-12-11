@@ -14,6 +14,22 @@ const TYPES: { value: DeviceType; label: string; icon: IconName; hint: string }[
   { value: "ev_charger", label: "EV charger", icon: "ev", hint: "Level 2 home charger" },
 ];
 
+// same rule the API uses: 6 to 30 letters, numbers or dashes, with at least one number
+function checkSerial(serial: string) {
+  if (!/^[A-Z0-9-]{6,30}$/.test(serial) || !/\d/.test(serial)) {
+    return "Use 6 to 30 letters, numbers or dashes with at least one number, like TSL-PW3-004417";
+  }
+  return undefined;
+}
+
+function checkDate(input: HTMLInputElement) {
+  const v = input.validity;
+  if (v.badInput) return "That isn't a real date";
+  if (v.rangeOverflow) return "Install date can't be in the future";
+  if (v.rangeUnderflow) return "Install date should be 1990 or later";
+  return undefined;
+}
+
 // placeholder examples that change with the device type (real models from the seed data)
 const EXAMPLES: Record<DeviceType, { manufacturer: string; model: string; serial: string; power: string }> = {
   battery: { manufacturer: "Tesla", model: "Powerwall 3", serial: "TSL-PW3-004417", power: "11.5" },
@@ -32,6 +48,8 @@ export function RegisterDevicePage() {
   const [model, setModel] = useState("");
   const [ratedPower, setRatedPower] = useState("");
   const [installDate, setInstallDate] = useState("");
+  const [dateError, setDateError] = useState<string | undefined>();
+  const [serialTouched, setSerialTouched] = useState(false);
   const [siteId, setSiteId] = useState("");
   const [capacity, setCapacity] = useState("");
   const [stateOfCharge, setStateOfCharge] = useState("");
@@ -54,11 +72,19 @@ export function RegisterDevicePage() {
   }, [params]);
 
   const cleanSerial = serial.replace(/\s+/g, "").toUpperCase();
+  const today = new Date().toLocaleDateString("en-CA");
+  // only complain once they've left the field or tried to submit
+  const serialError = serialTouched && serial ? checkSerial(cleanSerial) : undefined;
   const example = EXAMPLES[deviceType];
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (checkSerial(cleanSerial)) {
+      setSerialTouched(true);
+      document.getElementById("device-serial")?.focus();
+      return;
+    }
 
     const payload: NewDevicePayload = {
       device_type: deviceType,
@@ -156,6 +182,7 @@ export function RegisterDevicePage() {
             />
           </div>
           <TextField
+            id="device-serial"
             label="Serial number"
             required
             autoCapitalize="characters"
@@ -163,8 +190,10 @@ export function RegisterDevicePage() {
             placeholder={example.serial}
             className="font-mono"
             hint={cleanSerial && cleanSerial !== serial ? `Saved as ${cleanSerial}` : "Exactly as it's printed on the nameplate"}
+            error={serialError}
             value={serial}
             onChange={(e) => setSerial(e.target.value)}
+            onBlur={() => setSerialTouched(true)}
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField label="Site" required value={siteId} onChange={(e) => setSiteId(e.target.value)}>
@@ -178,8 +207,18 @@ export function RegisterDevicePage() {
               label="Install date"
               type="date"
               required
+              // a max date keeps the year box to 4 digits so typing moves on to the month
+              min="1990-01-01"
+              max={today}
+              hint="Between 1990 and today"
+              error={dateError}
               value={installDate}
-              onChange={(e) => setInstallDate(e.target.value)}
+              onChange={(e) => {
+                setInstallDate(e.target.value);
+                setDateError(checkDate(e.target));
+              }}
+              // the browser leaves the value empty for half-typed dates, so check again on the way out
+              onBlur={(e) => setDateError(checkDate(e.target))}
             />
           </div>
           <TextField

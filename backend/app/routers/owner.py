@@ -198,6 +198,18 @@ def _format_serial(raw: str) -> str:
     return serial
 
 
+SERIAL_PATTERN = re.compile(r"^[A-Z0-9-]{6,30}$")
+
+
+def _check_serial_format(serial: str) -> None:
+    # only for new registrations; lookups just use _format_serial
+    if not SERIAL_PATTERN.match(serial) or not any(c.isdigit() for c in serial):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Serial numbers are 6 to 30 letters, numbers or dashes with at least one number, like TSL-PW3-004417",
+        )
+
+
 @router.post("/devices", status_code=status.HTTP_201_CREATED)
 def register_device(
     body: DeviceRequest,
@@ -205,6 +217,17 @@ def register_device(
     conn: psycopg.Connection = Depends(get_conn),
 ):
     serial = _format_serial(body.serial_number)
+    _check_serial_format(serial)
+    if body.install_date > date.today():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Install date can't be in the future",
+        )
+    if body.install_date.year < 1990:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Install date should be 1990 or later",
+        )
 
     missing = {
         "battery": [("energy_capacity_kwh", "Energy capacity")],
