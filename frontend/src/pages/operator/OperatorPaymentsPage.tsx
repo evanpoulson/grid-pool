@@ -1,8 +1,8 @@
 export function OperatorPaymentsPage() {
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-slate-900">Owner Payouts</h1>
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
+    <div className="flex flex-col gap-6">
+      <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.02em] md:text-[34px] md:leading-10">Owner Payouts</h1>
+      <div className="rounded-card border border-dashed border-field-border bg-surface p-6 text-muted">
         Track B stub: list pending and paid owner payments and mark pending payments as paid (
         <code>/api/operator/payments</code>).
       </div>
