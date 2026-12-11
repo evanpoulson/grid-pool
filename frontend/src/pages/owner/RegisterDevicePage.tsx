@@ -14,6 +14,14 @@ const TYPES: { value: DeviceType; label: string; icon: IconName; hint: string }[
   { value: "ev_charger", label: "EV charger", icon: "ev", hint: "Level 2 home charger" },
 ];
 
+function checkDate(input: HTMLInputElement) {
+  const v = input.validity;
+  if (v.badInput) return "That isn't a real date";
+  if (v.rangeOverflow) return "Install date can't be in the future";
+  if (v.rangeUnderflow) return "Install date should be 1990 or later";
+  return undefined;
+}
+
 // placeholder examples that change with the device type (real models from the seed data)
 const EXAMPLES: Record<DeviceType, { manufacturer: string; model: string; serial: string; power: string }> = {
   battery: { manufacturer: "Tesla", model: "Powerwall 3", serial: "TSL-PW3-004417", power: "11.5" },
@@ -32,6 +40,7 @@ export function RegisterDevicePage() {
   const [model, setModel] = useState("");
   const [ratedPower, setRatedPower] = useState("");
   const [installDate, setInstallDate] = useState("");
+  const [dateError, setDateError] = useState<string | undefined>();
   const [siteId, setSiteId] = useState("");
   const [capacity, setCapacity] = useState("");
   const [stateOfCharge, setStateOfCharge] = useState("");
@@ -54,6 +63,7 @@ export function RegisterDevicePage() {
   }, [params]);
 
   const cleanSerial = serial.replace(/\s+/g, "").toUpperCase();
+  const today = new Date().toLocaleDateString("en-CA");
   const example = EXAMPLES[deviceType];
 
   const handleSubmit = async (e: FormEvent) => {
@@ -178,8 +188,18 @@ export function RegisterDevicePage() {
               label="Install date"
               type="date"
               required
+              // a max date keeps the year box to 4 digits so typing moves on to the month
+              min="1990-01-01"
+              max={today}
+              hint="Between 1990 and today"
+              error={dateError}
               value={installDate}
-              onChange={(e) => setInstallDate(e.target.value)}
+              onChange={(e) => {
+                setInstallDate(e.target.value);
+                setDateError(checkDate(e.target));
+              }}
+              // the browser leaves the value empty for half-typed dates, so check again on the way out
+              onBlur={(e) => setDateError(checkDate(e.target))}
             />
           </div>
           <TextField
