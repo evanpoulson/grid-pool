@@ -378,3 +378,41 @@ def device_readings(
             (serial, limit),
         )
         return cur.fetchall()
+
+
+@router.get("/dispatches")
+def list_dispatches(
+    days: int | None = Query(default=None, ge=1, le=3650),
+    serial_number: str | None = None,
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    filters = ["s.owner_id = %s"]
+    params: list = [user.user_id]
+    if days is not None:
+        filters.append("i.start_time >= CURRENT_TIMESTAMP - make_interval(days => %s)")
+        params.append(days)
+    if serial_number:
+        filters.append("d.serial_number = %s")
+        params.append(_format_serial(serial_number))
+
+    with conn.cursor() as cur:
+        cur.execute(
+            f"""
+            SELECT dp.interval_id, i.start_time, i.end_time, i.status AS interval_status, i.pool_price,
+                   d.serial_number, d.manufacturer, d.model, s.street AS site_street,
+                   dp.command, dp.target_kw,
+                   -- delivered stays null until the interval has readings
+                   CASE WHEN COUNT(r.reading_time) = 0 THEN NULL ELSE SUM(r.energy_kwh) END AS delivered_kwh
+            FROM dispatched dp
+            JOIN dispatch_interval i ON i.interval_id = dp.interval_id
+            JOIN device d ON d.serial_number = dp.serial_number
+            JOIN site s ON s.site_id = d.site_id
+            LEFT JOIN reading r ON r.serial_number = dp.serial_number AND r.interval_id = dp.interval_id
+            WHERE {" AND ".join(filters)}
+            GROUP BY dp.interval_id, dp.serial_number, i.interval_id, d.serial_number, s.site_id
+            ORDER BY i.start_time DESC, d.serial_number
+            """,
+            params,
+        )
+        return cur.fetchall()
