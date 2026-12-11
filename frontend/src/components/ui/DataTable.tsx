@@ -14,6 +14,8 @@ export interface Column<T> {
   sub?: (row: T) => ReactNode;
   // only used for the phone cards (e.g. the single priority pill)
   phoneOnly?: boolean;
+  // drop less important columns on tablets and small laptops so the table fits
+  wideOnly?: boolean;
 }
 
 interface DataTableProps<T> {
@@ -55,7 +57,7 @@ export function DataTable<T>({
                   scope="col"
                   className={`whitespace-nowrap px-4 pb-2.5 pt-4 text-[13px] font-normal leading-[18px] text-muted first:pl-6 last:pr-6 ${
                     col.align === "right" ? "text-right" : ""
-                  }`}
+                  } ${col.wideOnly ? "hidden xl:table-cell" : ""}`}
                 >
                   {col.header}
                 </th>
@@ -75,8 +77,8 @@ export function DataTable<T>({
                   <td
                     key={col.key}
                     className={`px-4 py-3.5 align-middle first:pl-6 last:pr-6 ${
-                      col.align === "right" ? "tabular text-right" : ""
-                    }`}
+                      col.align === "right" ? "tabular whitespace-nowrap text-right" : ""
+                    } ${col.wideOnly ? "hidden xl:table-cell" : ""}`}
                   >
                     {col.sub ? (
                       <div className="min-w-0">
