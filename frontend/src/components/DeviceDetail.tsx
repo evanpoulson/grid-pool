@@ -166,18 +166,22 @@ export function DeviceDetail({ device, onChange }: DeviceDetailProps) {
                     <th className="pb-2 pr-4 font-normal">Hour ending</th>
                     <th className="pb-2 pr-4 text-right font-normal">Power</th>
                     <th className="pb-2 pr-4 text-right font-normal">Energy</th>
-                    <th className="pb-2 text-right font-normal">Interval</th>
+                    <th className="hidden pb-2 text-right font-normal sm:table-cell">Interval</th>
                   </tr>
                 </thead>
                 <tbody>
                   {readings.slice(0, 10).map((r) => (
                     <tr key={r.reading_time} className="border-t border-border">
                       <td className="py-2.5 pr-4">{formatDateTime(r.reading_time)}</td>
-                      <td className="tabular py-2.5 pr-4 text-right">{formatKw(r.power_kw)}</td>
-                      <td className={`tabular py-2.5 pr-4 text-right ${r.energy_kwh < 0 ? "text-err-text" : ""}`}>
+                      <td className="tabular whitespace-nowrap py-2.5 pr-4 text-right">{formatKw(r.power_kw)}</td>
+                      <td
+                        className={`tabular whitespace-nowrap py-2.5 pr-4 text-right ${
+                          r.energy_kwh < 0 ? "text-err-text" : ""
+                        }`}
+                      >
                         {r.energy_kwh.toFixed(2)} kWh
                       </td>
-                      <td className="tabular py-2.5 text-right">#{r.interval_id}</td>
+                      <td className="tabular hidden py-2.5 text-right sm:table-cell">#{r.interval_id}</td>
                     </tr>
                   ))}
                 </tbody>
