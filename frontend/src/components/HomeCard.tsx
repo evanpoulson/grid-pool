@@ -129,8 +129,11 @@ export function HomeCard({ sites, siteId, onSiteChange, devices, activeDispatche
               {drawn.map((d) => {
                 const pill = readoutPill(d, dispatchFor(d));
                 return (
-                  <li key={d.serial_number} className="flex items-center justify-between gap-3 border-t border-border py-2.5">
-                    <Link to={`/owner/devices/${encodeURIComponent(d.serial_number)}`} className="min-w-0 hover:underline">
+                  <li key={d.serial_number} className="flex items-center justify-between gap-3 border-t border-border py-0.5">
+                    <Link
+                      to={`/owner/devices/${encodeURIComponent(d.serial_number)}`}
+                      className="flex min-h-11 min-w-0 flex-col justify-center hover:underline"
+                    >
                       <span className="block truncate font-medium">
                         {d.manufacturer} {d.model}
                       </span>
