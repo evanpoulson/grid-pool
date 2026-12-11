@@ -20,6 +20,7 @@ import { OperatorsPage } from "./pages/operator/OperatorsPage";
 import { PortfoliosPage } from "./pages/operator/PortfoliosPage";
 import { ReportsPage } from "./pages/operator/ReportsPage";
 import { VerificationQueuePage } from "./pages/operator/VerificationQueuePage";
+import { VerifyDevicePage } from "./pages/operator/VerifyDevicePage";
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/operator" element={<OperatorDashboardPage />} />
           <Route path="/operator/verifications" element={<VerificationQueuePage />} />
+          <Route path="/operator/verifications/:serial" element={<VerifyDevicePage />} />
           <Route path="/operator/portfolios" element={<PortfoliosPage />} />
           <Route path="/operator/intervals" element={<IntervalsPage />} />
           <Route path="/operator/payments" element={<OperatorPaymentsPage />} />
