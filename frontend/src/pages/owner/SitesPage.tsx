@@ -1,169 +1,160 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { ApiError, ownerApi, type Site } from "../../api/client";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ApiError, ownerApi, type Device, type Site } from "../../api/client";
+import { SiteForm } from "../../components/SiteForm";
+import { Banner } from "../../components/ui/Banner";
+import { Button, ButtonLink } from "../../components/ui/Button";
+import { Card, CardHeader } from "../../components/ui/Card";
+import { Skeleton } from "../../components/ui/EmptyState";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { Pill } from "../../components/ui/Pill";
+import { ConfirmSheet } from "../../components/ui/Sheet";
+import { devicePill } from "../../lib/status";
 
 export function SitesPage() {
+  const navigate = useNavigate();
   const [sites, setSites] = useState<Site[]>([]);
+  const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const [siteType, setSiteType] = useState<"residential" | "commercial">("residential");
-  const [street, setStreet] = useState("");
-  const [city, setCity] = useState("Calgary");
-  const [postalCode, setPostalCode] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState<Site | null>(null);
+  const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    ownerApi
-      .sites()
-      .then(setSites)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load sites"))
+    Promise.all([ownerApi.sites(), ownerApi.devices()])
+      .then(([siteList, deviceList]) => {
+        setSites(siteList);
+        setDevices(deviceList);
+      })
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your sites"))
       .finally(() => setLoading(false));
   }, []);
 
-  const handleAddSite = async (e: FormEvent) => {
-    e.preventDefault();
+  // why Remove is disabled, if it is (the API checks the same two rules)
+  const removeBlocker = (site: Site) => {
+    if (site.device_count > 0) {
+      return `This site has ${site.device_count} ${site.device_count === 1 ? "device" : "devices"} on it, so it can't be removed.`;
+    }
+    if (sites.length === 1) return "This is your only site, so it can't be removed.";
+    return null;
+  };
+
+  const handleRemove = async () => {
+    if (!removing) return;
+    setBusy(true);
     setError(null);
-    setSaving(true);
     try {
-      const site = await ownerApi.addSite({
-        site_type: siteType,
-        street,
-        city,
-        postal_code: postalCode,
-      });
-      setSites([...sites, site]);
-      setStreet("");
-      setPostalCode("");
+      await ownerApi.deleteSite(removing.site_id);
+      setSites(sites.filter((s) => s.site_id !== removing.site_id));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not add site");
+      setError(err instanceof ApiError ? err.message : "Could not remove the site");
     } finally {
-      setSaving(false);
+      setBusy(false);
+      setRemoving(null);
     }
   };
 
-  const handleDelete = async (site: Site) => {
-    if (!window.confirm(`Delete the site at ${site.street}?`)) return;
-    setError(null);
-    try {
-      await ownerApi.deleteSite(site.site_id);
-      setSites(sites.filter((s) => s.site_id !== site.site_id));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not delete site");
+  const handleAddClick = () => {
+    // phones get the form as its own page, bigger screens scroll to the card
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      formRef.current?.querySelector("input")?.focus({ preventScroll: true });
+    } else {
+      navigate("/owner/sites/new");
     }
   };
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">My Sites</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Sites"
+        sub={loading ? " " : `${sites.length} ${sites.length === 1 ? "site" : "sites"}`}
+        actions={
+          <Button icon="plus" onClick={handleAddClick}>
+            Add site
+          </Button>
+        }
+      />
 
-      {error && (
-        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {error}
+      <Banner tone="info">You must keep at least one site. GridPool blocks removing your last one.</Banner>
+      {error && <Banner tone="err">{error}</Banner>}
+
+      {loading ? (
+        <div className="grid gap-4 xl:grid-cols-2">
+          <Skeleton className="h-48 rounded-card" />
+          <Skeleton className="h-48 rounded-card" />
+        </div>
+      ) : (
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          {sites.map((site) => {
+            const siteDevices = devices.filter((d) => d.site_id === site.site_id);
+            const blocker = removeBlocker(site);
+            return (
+              <Card key={site.site_id}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="font-medium">{site.street}</h2>
+                    <p className="text-[13px] leading-[18px] text-muted">
+                      {site.city} · {site.postal_code}
+                    </p>
+                  </div>
+                  <Pill tone="neutral">{site.site_type === "residential" ? "Residential" : "Commercial"}</Pill>
+                </div>
+
+                {siteDevices.length === 0 ? (
+                  <p className="text-muted">No devices here yet.</p>
+                ) : (
+                  <ul className="flex flex-col">
+                    {siteDevices.map((device) => {
+                      const pill = devicePill(device);
+                      return (
+                        <li
+                          key={device.serial_number}
+                          className="flex items-center justify-between gap-3 border-t border-border py-2.5"
+                        >
+                          <span className="min-w-0 truncate">
+                            {device.manufacturer} {device.model}
+                          </span>
+                          <Pill tone={pill.tone}>{pill.label}</Pill>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <ButtonLink to={`/owner/devices?site=${site.site_id}`} variant="secondary" icon="plus">
+                    Add device here
+                  </ButtonLink>
+                  <Button variant="danger" disabled={blocker !== null} onClick={() => setRemoving(site)}>
+                    Remove site
+                  </Button>
+                </div>
+                {blocker && <p className="-mt-2 text-[13px] leading-[18px] text-muted">{blocker}</p>}
+              </Card>
+            );
+          })}
         </div>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        {loading ? (
-          <p className="text-sm text-slate-500">Loading sites...</p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {sites.map((site) => (
-              <li
-                key={site.site_id}
-                className="flex items-center justify-between gap-4 py-3 text-sm"
-              >
-                <div>
-                  <p className="font-medium text-slate-900">{site.street}</p>
-                  <p className="text-slate-600">
-                    {site.city}, {site.postal_code}
-                    <span className="mx-2 text-slate-300">|</span>
-                    <span className="capitalize">{site.site_type}</span>
-                    <span className="mx-2 text-slate-300">|</span>
-                    {site.device_count} {site.device_count === 1 ? "device" : "devices"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(site)}
-                  className="text-xs font-medium text-red-600 hover:underline"
-                >
-                  Delete
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div ref={formRef} className="hidden md:block">
+        <Card>
+          <CardHeader title="Add a site" />
+          <SiteForm onAdded={(site) => setSites([...sites, site])} />
+        </Card>
+      </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-base font-semibold text-slate-900">Add a site</h2>
-        <form onSubmit={handleAddSite} className="mt-4 space-y-3">
-          <div>
-            <label htmlFor="site-type" className="block text-sm font-medium text-slate-700">
-              Site type
-            </label>
-            <select
-              id="site-type"
-              value={siteType}
-              onChange={(e) => setSiteType(e.target.value as "residential" | "commercial")}
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-            >
-              <option value="residential">Residential</option>
-              <option value="commercial">Commercial</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="site-street" className="block text-sm font-medium text-slate-700">
-              Street address
-            </label>
-            <input
-              id="site-street"
-              required
-              placeholder="702 Juniper Bend NE"
-              value={street}
-              onChange={(e) => setStreet(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="site-city" className="block text-sm font-medium text-slate-700">
-                City
-              </label>
-              <input
-                id="site-city"
-                required
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="site-postal" className="block text-sm font-medium text-slate-700">
-                Postal code
-              </label>
-              <input
-                id="site-postal"
-                required
-                placeholder="T2N 1N4"
-                value={postalCode}
-                onChange={(e) => setPostalCode(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-          >
-            {saving ? "Adding..." : "Add site"}
-          </button>
-        </form>
-      </section>
+      <ConfirmSheet
+        open={removing !== null}
+        title="Remove this site?"
+        message={removing ? `${removing.street}, ${removing.city} will be removed from your account.` : ""}
+        confirmLabel="Remove site"
+        danger
+        busy={busy}
+        onConfirm={handleRemove}
+        onClose={() => setRemoving(null)}
+      />
     </div>
   );
 }
