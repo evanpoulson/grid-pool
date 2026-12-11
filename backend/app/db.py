@@ -37,10 +37,23 @@ def get_conn() -> Generator[psycopg.Connection, None, None]:
         yield conn
 
 
+# readable messages for the unique constraints people actually run into
+CONSTRAINT_MESSAGES = {
+    "app_user_email_key": "An account with this email already exists",
+    "user_phone_pkey": "You've already added that phone number",
+    "device_pkey": "A device with that serial number is already registered",
+    "portfolio_portfolio_name_key": "A portfolio with that name already exists",
+    "dispatch_interval_start_time_key": "An interval already starts at that time",
+}
+
+
 def pg_error_to_http(exc: psycopg.Error) -> HTTPException:
     """Turn Postgres constraint and trigger errors into clean API responses."""
     diag = getattr(exc, "diag", None)
     message = (diag.message_primary if diag and diag.message_primary else str(exc)).strip()
+    constraint = diag.constraint_name if diag else None
+    if constraint in CONSTRAINT_MESSAGES:
+        message = CONSTRAINT_MESSAGES[constraint]
 
     if isinstance(exc, psycopg.errors.UniqueViolation):
         return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=message)
