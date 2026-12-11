@@ -1,535 +1,236 @@
-import { useEffect, useState, type FormEvent } from "react";
-import {
-  ApiError,
-  ownerApi,
-  type Device,
-  type DeviceType,
-  type NewDevicePayload,
-  type Reading,
-  type Site,
-} from "../../api/client";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ApiError, ownerApi, type Device } from "../../api/client";
+import { DeviceDetail, deviceName } from "../../components/DeviceDetail";
+import { Banner } from "../../components/ui/Banner";
+import { Button, ButtonLink } from "../../components/ui/Button";
+import { DataTable, type Column } from "../../components/ui/DataTable";
+import { EmptyState, Skeleton } from "../../components/ui/EmptyState";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { Pill } from "../../components/ui/Pill";
+import { Segmented } from "../../components/ui/Segmented";
+import { DEVICE_TYPE_LABELS, formatKw } from "../../lib/format";
+import { devicePill, deviceStatusPill, verificationPill } from "../../lib/status";
 
-const TYPE_LABELS: Record<Device["device_type"], string> = {
-  battery: "Battery",
-  solar_array: "Solar array",
-  ev_charger: "EV charger",
-};
+type Filter = "all" | "Online" | "Offline" | "Pending" | "Rejected" | "Retired";
 
-const VERIFICATION_STYLES: Record<Device["verification_status"], string> = {
-  pending: "bg-amber-100 text-amber-800",
-  approved: "bg-emerald-100 text-emerald-800",
-  rejected: "bg-red-100 text-red-700",
-};
-
-function subtypeDetails(device: Device) {
+function typeSummary(device: Device) {
+  const type = DEVICE_TYPE_LABELS[device.device_type];
   if (device.device_type === "battery") {
-    const soc = device.state_of_charge !== null ? `, ${device.state_of_charge}% charged` : "";
-    return `${device.energy_capacity_kwh} kWh capacity${soc}`;
+    const soc = device.state_of_charge != null ? ` · ${device.state_of_charge}% charged` : "";
+    return `${type} · ${device.energy_capacity_kwh} kWh${soc} · ${formatKw(device.rated_power_kw)}`;
   }
   if (device.device_type === "solar_array") {
-    return `${device.panel_count} panels, ${device.peak_output_kw} kW peak`;
+    return `${type} · ${device.panel_count} panels · ${formatKw(device.peak_output_kw ?? 0)} peak`;
   }
-  return `${device.max_charge_kw} kW max charge${device.is_bidirectional ? ", bidirectional" : ""}`;
-}
-
-function formatTime(value: string) {
-  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
-
-function ReadingsList({ serial }: { serial: string }) {
-  const [readings, setReadings] = useState<Reading[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    ownerApi
-      .deviceReadings(serial)
-      .then(setReadings)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load readings"));
-  }, [serial]);
-
-  if (error) return <p className="mt-2 text-xs text-red-700">{error}</p>;
-  if (readings === null) return <p className="mt-2 text-xs text-slate-500">Loading readings...</p>;
-  if (readings.length === 0) {
-    return (
-      <p className="mt-2 text-xs text-slate-500">
-        No readings yet. They show up after the device is dispatched in a market interval.
-      </p>
-    );
-  }
-
-  return (
-    <div className="mt-2 overflow-x-auto">
-      <table className="w-full text-left text-xs">
-        <thead className="text-slate-500">
-          <tr>
-            <th className="py-1 pr-4 font-medium">Interval</th>
-            <th className="py-1 pr-4 font-medium">Reading time</th>
-            <th className="py-1 pr-4 text-right font-medium">Power (kW)</th>
-            <th className="py-1 text-right font-medium">Energy (kWh)</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100 text-slate-700">
-          {readings.map((r) => (
-            <tr key={r.reading_time}>
-              <td className="py-1 pr-4">
-                #{r.interval_id} · {formatTime(r.interval_start)}
-              </td>
-              <td className="py-1 pr-4">{formatTime(r.reading_time)}</td>
-              <td className="py-1 pr-4 text-right">{r.power_kw}</td>
-              <td className={`py-1 text-right ${r.energy_kwh < 0 ? "text-red-700" : ""}`}>
-                {r.energy_kwh}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-1 text-xs text-slate-500">
-        Positive values are energy sent to the grid, negative values are energy the device drew.
-      </p>
-    </div>
-  );
-}
-
-const inputClass = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm";
-const labelClass = "block text-sm font-medium text-slate-700";
-
-function RegisterDeviceForm({ onRegistered }: { onRegistered: (device: Device) => void }) {
-  const [sites, setSites] = useState<Site[]>([]);
-  const [deviceType, setDeviceType] = useState<DeviceType>("battery");
-  const [serial, setSerial] = useState("");
-  const [manufacturer, setManufacturer] = useState("");
-  const [model, setModel] = useState("");
-  const [ratedPower, setRatedPower] = useState("");
-  const [installDate, setInstallDate] = useState("");
-  const [siteId, setSiteId] = useState("");
-
-  const [capacity, setCapacity] = useState("");
-  const [stateOfCharge, setStateOfCharge] = useState("");
-  const [panelCount, setPanelCount] = useState("");
-  const [peakOutput, setPeakOutput] = useState("");
-  const [maxCharge, setMaxCharge] = useState("");
-  const [bidirectional, setBidirectional] = useState(false);
-
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    ownerApi.sites().then((data) => {
-      setSites(data);
-      if (data.length > 0) setSiteId(String(data[0].site_id));
-    });
-  }, []);
-
-  const cleanSerial = serial.replace(/\s+/g, "").toUpperCase();
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    const payload: NewDevicePayload = {
-      device_type: deviceType,
-      serial_number: serial,
-      manufacturer,
-      model,
-      rated_power_kw: Number(ratedPower),
-      install_date: installDate,
-      site_id: Number(siteId),
-    };
-    if (deviceType === "battery") {
-      payload.energy_capacity_kwh = Number(capacity);
-      if (stateOfCharge !== "") payload.state_of_charge = Number(stateOfCharge);
-    } else if (deviceType === "solar_array") {
-      payload.panel_count = Number(panelCount);
-      payload.peak_output_kw = Number(peakOutput);
-    } else {
-      payload.max_charge_kw = Number(maxCharge);
-      payload.is_bidirectional = bidirectional;
-    }
-
-    setSaving(true);
-    try {
-      const device = await ownerApi.registerDevice(payload);
-      onRegistered(device);
-      setSerial("");
-      setManufacturer("");
-      setModel("");
-      setRatedPower("");
-      setCapacity("");
-      setStateOfCharge("");
-      setPanelCount("");
-      setPeakOutput("");
-      setMaxCharge("");
-      setBidirectional(false);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not register device");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="text-base font-semibold text-slate-900">Register a device</h2>
-      <p className="mt-1 text-sm text-slate-600">
-        New devices start offline until an operator checks the serial against the nameplate.
-      </p>
-
-      {error && (
-        <div role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="device-type" className={labelClass}>
-              Device type
-            </label>
-            <select
-              id="device-type"
-              value={deviceType}
-              onChange={(e) => setDeviceType(e.target.value as DeviceType)}
-              className={`${inputClass} bg-white`}
-            >
-              <option value="battery">Battery</option>
-              <option value="solar_array">Solar array</option>
-              <option value="ev_charger">EV charger</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="device-site" className={labelClass}>
-              Site
-            </label>
-            <select
-              id="device-site"
-              required
-              value={siteId}
-              onChange={(e) => setSiteId(e.target.value)}
-              className={`${inputClass} bg-white`}
-            >
-              {sites.map((site) => (
-                <option key={site.site_id} value={site.site_id}>
-                  {site.street}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="device-serial" className={labelClass}>
-            Serial number
-          </label>
-          <input
-            id="device-serial"
-            required
-            placeholder="TSL-PW3-004417"
-            value={serial}
-            onChange={(e) => setSerial(e.target.value)}
-            className={`${inputClass} font-mono`}
-          />
-          {cleanSerial && cleanSerial !== serial && (
-            <p className="mt-1 text-xs text-slate-500">
-              Saved as <span className="font-mono">{cleanSerial}</span>
-            </p>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="device-manufacturer" className={labelClass}>
-              Manufacturer
-            </label>
-            <input
-              id="device-manufacturer"
-              required
-              value={manufacturer}
-              onChange={(e) => setManufacturer(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="device-model" className={labelClass}>
-              Model
-            </label>
-            <input
-              id="device-model"
-              required
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="device-power" className={labelClass}>
-              Rated power (kW)
-            </label>
-            <input
-              id="device-power"
-              type="number"
-              step="0.01"
-              min="0.01"
-              required
-              value={ratedPower}
-              onChange={(e) => setRatedPower(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label htmlFor="device-install" className={labelClass}>
-              Install date
-            </label>
-            <input
-              id="device-install"
-              type="date"
-              required
-              value={installDate}
-              onChange={(e) => setInstallDate(e.target.value)}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        {deviceType === "battery" && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="battery-capacity" className={labelClass}>
-                Energy capacity (kWh)
-              </label>
-              <input
-                id="battery-capacity"
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                value={capacity}
-                onChange={(e) => setCapacity(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="battery-soc" className={labelClass}>
-                State of charge % (optional)
-              </label>
-              <input
-                id="battery-soc"
-                type="number"
-                min="0"
-                max="100"
-                value={stateOfCharge}
-                onChange={(e) => setStateOfCharge(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-        )}
-
-        {deviceType === "solar_array" && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="solar-panels" className={labelClass}>
-                Panel count
-              </label>
-              <input
-                id="solar-panels"
-                type="number"
-                min="1"
-                required
-                value={panelCount}
-                onChange={(e) => setPanelCount(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label htmlFor="solar-peak" className={labelClass}>
-                Peak output (kW)
-              </label>
-              <input
-                id="solar-peak"
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                value={peakOutput}
-                onChange={(e) => setPeakOutput(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-        )}
-
-        {deviceType === "ev_charger" && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="ev-max" className={labelClass}>
-                Max charge rate (kW)
-              </label>
-              <input
-                id="ev-max"
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                value={maxCharge}
-                onChange={(e) => setMaxCharge(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-            <label className="flex items-center gap-2 self-end pb-2 text-sm text-slate-700">
-              <input
-                type="checkbox"
-                checked={bidirectional}
-                onChange={(e) => setBidirectional(e.target.checked)}
-              />
-              Bidirectional (can send power back to the grid)
-            </label>
-          </div>
-        )}
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-        >
-          {saving ? "Registering..." : "Register device"}
-        </button>
-      </form>
-    </section>
-  );
+  return `${type} · ${formatKw(device.max_charge_kw ?? 0)}${device.is_bidirectional ? " · bidirectional" : ""}`;
 }
 
 export function DevicesPage() {
+  const navigate = useNavigate();
   const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [openReadings, setOpenReadings] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [toggling, setToggling] = useState<string | null>(null);
 
   useEffect(() => {
     ownerApi
       .devices()
       .then(setDevices)
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load devices"))
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load your devices"))
       .finally(() => setLoading(false));
   }, []);
 
   const replaceDevice = (updated: Device) => {
-    setDevices(devices.map((d) => (d.serial_number === updated.serial_number ? updated : d)));
+    setDevices((list) => list.map((d) => (d.serial_number === updated.serial_number ? updated : d)));
   };
 
-  const handleToggleStatus = async (device: Device) => {
+  const handleToggle = async (device: Device) => {
     setError(null);
+    setToggling(device.serial_number);
     try {
-      const next = device.status === "online" ? "offline" : "online";
-      replaceDevice(await ownerApi.setDeviceStatus(device.serial_number, next));
+      replaceDevice(
+        await ownerApi.setDeviceStatus(device.serial_number, device.status === "online" ? "offline" : "online")
+      );
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not change device status");
+      setError(err instanceof ApiError ? err.message : "Could not change the device status");
+    } finally {
+      setToggling(null);
     }
   };
 
-  const handleRetire = async (device: Device) => {
-    const confirmed = window.confirm(
-      `Retire ${device.serial_number}? It will leave its portfolio and can't be switched back on. Its readings and payment history are kept.`
-    );
-    if (!confirmed) return;
-    setError(null);
-    try {
-      replaceDevice(await ownerApi.retireDevice(device.serial_number));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not retire device");
+  // phones open the detail as its own page, bigger screens show the panel next to the table
+  const openDevice = (device: Device) => {
+    if (window.matchMedia("(min-width: 768px)").matches) {
+      setSelected(device.serial_number === selected ? null : device.serial_number);
+    } else {
+      navigate(`/owner/devices/${encodeURIComponent(device.serial_number)}`);
     }
   };
+
+  const visible = filter === "all" ? devices : devices.filter((d) => devicePill(d).label === filter);
+  const rejected = devices.filter((d) => d.status !== "retired" && d.verification_status === "rejected");
+  const siteCount = new Set(devices.map((d) => d.site_id)).size;
+  const selectedDevice = devices.find((d) => d.serial_number === selected) ?? null;
+
+  const columns: Column<Device>[] = [
+    {
+      key: "device",
+      header: "Device",
+      mobile: "title",
+      render: (d) => deviceName(d),
+      sub: (d) => <span className="font-mono">{d.serial_number}</span>,
+    },
+    { key: "type", header: "Type", mobile: "meta", render: (d) => typeSummary(d) },
+    { key: "site", header: "Site", mobile: "meta", render: (d) => d.site_street },
+    {
+      key: "status",
+      header: "Status",
+      mobile: "hide",
+      render: (d) => {
+        const pill = deviceStatusPill(d.status);
+        return <Pill tone={pill.tone}>{pill.label}</Pill>;
+      },
+    },
+    {
+      key: "verification",
+      header: "Verification",
+      mobile: "hide",
+      render: (d) => {
+        const pill = verificationPill(d.verification_status);
+        return <Pill tone={pill.tone}>{pill.label}</Pill>;
+      },
+    },
+    {
+      key: "priority",
+      header: "Status",
+      mobile: "status",
+      phoneOnly: true,
+      render: (d) => {
+        const pill = devicePill(d);
+        return <Pill tone={pill.tone}>{pill.label}</Pill>;
+      },
+    },
+    {
+      key: "portfolio",
+      header: "Portfolio",
+      mobile: "hide",
+      render: (d) =>
+        d.status === "retired" ? "—" : (d.portfolio_name ?? <span className="text-muted">Not enrolled</span>),
+    },
+    {
+      key: "action",
+      header: "",
+      mobile: "action",
+      render: (d) =>
+        d.status === "retired" ? (
+          <span className="hidden text-muted md:inline">—</span>
+        ) : (
+          <Button
+            variant="secondary"
+            full
+            className="md:w-auto"
+            disabled={d.verification_status !== "approved"}
+            loading={toggling === d.serial_number}
+            title={d.verification_status !== "approved" ? "Waiting for an operator to approve it" : undefined}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleToggle(d);
+            }}
+          >
+            {d.status === "online" ? "Turn off" : "Turn on"}
+          </Button>
+        ),
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">My Devices</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Devices"
+        sub={
+          loading
+            ? " "
+            : `${devices.length} ${devices.length === 1 ? "device" : "devices"} across ${siteCount} ${
+                siteCount === 1 ? "site" : "sites"
+              }`
+        }
+        actions={
+          <ButtonLink to="/owner/devices/new" icon="plus">
+            Register device
+          </ButtonLink>
+        }
+      />
 
-      {error && (
-        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          {error}
+      {rejected.map((d) => (
+        <Banner key={d.serial_number} tone="err">
+          <span className="font-medium">{deviceName(d)} was rejected.</span>{" "}
+          {d.verification_notes ? `The operator said: “${d.verification_notes}”` : ""}
+        </Banner>
+      ))}
+      {error && <Banner tone="err">{error}</Banner>}
+
+      <Segmented
+        label="Filter devices"
+        value={filter}
+        onChange={setFilter}
+        options={[
+          { value: "all", label: "All" },
+          { value: "Online", label: "Online" },
+          { value: "Offline", label: "Offline" },
+          { value: "Pending", label: "Pending" },
+          { value: "Rejected", label: "Rejected" },
+          { value: "Retired", label: "Retired" },
+        ]}
+      />
+
+      {loading ? (
+        <Skeleton className="h-64 rounded-card" />
+      ) : (
+        <div className={`grid items-start gap-4 ${selectedDevice ? "xl:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
+          <DataTable
+            caption="Your devices"
+            columns={
+              // with the panel open there's only room for the key columns
+              selectedDevice ? columns.filter((c) => !["type", "site", "portfolio"].includes(c.key)) : columns
+            }
+            rows={visible}
+            rowKey={(d) => d.serial_number}
+            onRowClick={openDevice}
+            isSelected={(d) => d.serial_number === selected}
+            empty={
+              <EmptyState
+                icon="devices"
+                title={devices.length === 0 ? "No devices yet" : "Nothing matches this filter"}
+                text={
+                  devices.length === 0
+                    ? "Register a battery, solar array or EV charger to get started."
+                    : "Try another filter."
+                }
+                action={
+                  devices.length === 0 ? (
+                    <ButtonLink to="/owner/devices/new" icon="plus">
+                      Register device
+                    </ButtonLink>
+                  ) : undefined
+                }
+              />
+            }
+          />
+          {selectedDevice && (
+            <div className="hidden md:block">
+              <div className="mb-3 flex justify-end">
+                <Button variant="quiet" icon="x" onClick={() => setSelected(null)}>
+                  Close
+                </Button>
+              </div>
+              <DeviceDetail device={selectedDevice} onChange={replaceDevice} />
+            </div>
+          )}
         </div>
       )}
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        {loading ? (
-          <p className="text-sm text-slate-500">Loading devices...</p>
-        ) : devices.length === 0 ? (
-          <p className="text-sm text-slate-500">No devices registered yet.</p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {devices.map((device) => (
-              <li
-                key={device.serial_number}
-                className={`py-4 text-sm ${device.status === "retired" ? "opacity-60" : ""}`}
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium text-slate-900">
-                    {device.manufacturer} {device.model}
-                  </p>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
-                      VERIFICATION_STYLES[device.verification_status]
-                    }`}
-                  >
-                    {device.verification_status}
-                  </span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium capitalize text-slate-700">
-                    {device.status}
-                  </span>
-                </div>
-                <p className="mt-1 font-mono text-xs text-slate-500">{device.serial_number}</p>
-                <p className="mt-1 text-slate-600">
-                  {TYPE_LABELS[device.device_type]} · {device.rated_power_kw} kW ·{" "}
-                  {subtypeDetails(device)}
-                </p>
-                <p className="text-slate-600">
-                  {device.site_street}
-                  {device.portfolio_name && <> · Enrolled in {device.portfolio_name}</>}
-                </p>
-                {device.verification_notes && (
-                  <p className="mt-1 text-xs text-slate-500">
-                    Operator note: {device.verification_notes}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setOpenReadings(
-                      openReadings === device.serial_number ? null : device.serial_number
-                    )
-                  }
-                  className="mt-2 text-xs font-medium text-slate-600 hover:underline"
-                >
-                  {openReadings === device.serial_number ? "Hide readings" : "Show readings"}
-                </button>
-                {openReadings === device.serial_number && (
-                  <ReadingsList serial={device.serial_number} />
-                )}
-                {device.status !== "retired" && (
-                  <div className="mt-2 flex gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(device)}
-                      className="text-xs font-medium text-emerald-700 hover:underline"
-                    >
-                      {device.status === "online" ? "Switch offline" : "Switch online"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRetire(device)}
-                      className="text-xs font-medium text-red-600 hover:underline"
-                    >
-                      Retire
-                    </button>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <RegisterDeviceForm onRegistered={(device) => setDevices([...devices, device])} />
     </div>
   );
 }
