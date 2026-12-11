@@ -16,6 +16,7 @@ const OWNER_NAV: NavItem[] = [
   { to: "/owner", label: "Overview", icon: "home" },
   { to: "/owner/sites", label: "Sites", icon: "sites" },
   { to: "/owner/devices", label: "Devices", icon: "devices" },
+  { to: "/owner/dispatches", label: "Dispatches", icon: "dispatches" },
   { to: "/owner/payments", label: "Payments", icon: "payments" },
   { to: "/profile", label: "Profile", icon: "profile" },
 ];
