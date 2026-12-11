@@ -146,6 +146,8 @@ export const ownerApi = {
     }),
   deviceReadings: (serial: string) =>
     apiFetch<Reading[]>(`/api/owner/devices/${encodeURIComponent(serial)}/readings`),
+  dispatches: (days?: number) =>
+    apiFetch<Dispatch[]>(`/api/owner/dispatches${days ? `?days=${days}` : ""}`),
   updatePayoutMethod: (payout_method: PayoutMethod) =>
     apiFetch<{ payout_method: PayoutMethod }>("/api/owner/payout-method", {
       method: "PATCH",
@@ -184,6 +186,22 @@ export interface Reading {
   interval_id: number;
   interval_start: string;
   interval_end: string;
+}
+
+export interface Dispatch {
+  interval_id: number;
+  start_time: string;
+  end_time: string;
+  interval_status: "upcoming" | "active" | "cleared" | "settled";
+  pool_price: number | null;
+  serial_number: string;
+  manufacturer: string;
+  model: string;
+  site_street: string;
+  command: "charge" | "discharge" | "curtail";
+  target_kw: number;
+  // null until the interval has readings
+  delivered_kwh: number | null;
 }
 
 export interface NewDevicePayload {
