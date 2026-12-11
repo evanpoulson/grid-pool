@@ -14,6 +14,13 @@ const TYPES: { value: DeviceType; label: string; icon: IconName; hint: string }[
   { value: "ev_charger", label: "EV charger", icon: "ev", hint: "Level 2 home charger" },
 ];
 
+// placeholder examples that change with the device type (real models from the seed data)
+const EXAMPLES: Record<DeviceType, { manufacturer: string; model: string; serial: string; power: string }> = {
+  battery: { manufacturer: "Tesla", model: "Powerwall 3", serial: "TSL-PW3-004417", power: "11.5" },
+  solar_array: { manufacturer: "Canadian Solar", model: "HiKu6 array", serial: "CSI-HK6-118820", power: "6.4" },
+  ev_charger: { manufacturer: "ChargePoint", model: "Home Flex", serial: "CPT-HF-660174", power: "11.5" },
+};
+
 export function RegisterDevicePage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -47,6 +54,7 @@ export function RegisterDevicePage() {
   }, [params]);
 
   const cleanSerial = serial.replace(/\s+/g, "").toUpperCase();
+  const example = EXAMPLES[deviceType];
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -135,14 +143,14 @@ export function RegisterDevicePage() {
             <TextField
               label="Manufacturer"
               required
-              placeholder="Tesla"
+              placeholder={example.manufacturer}
               value={manufacturer}
               onChange={(e) => setManufacturer(e.target.value)}
             />
             <TextField
               label="Model"
               required
-              placeholder="Powerwall 3"
+              placeholder={example.model}
               value={model}
               onChange={(e) => setModel(e.target.value)}
             />
@@ -152,7 +160,7 @@ export function RegisterDevicePage() {
             required
             autoCapitalize="characters"
             autoComplete="off"
-            placeholder="TSL-PW3-004417"
+            placeholder={example.serial}
             className="font-mono"
             hint={cleanSerial && cleanSerial !== serial ? `Saved as ${cleanSerial}` : "Exactly as it's printed on the nameplate"}
             value={serial}
@@ -181,6 +189,7 @@ export function RegisterDevicePage() {
             step="0.01"
             min="0.01"
             required
+            placeholder={example.power}
             value={ratedPower}
             onChange={(e) => setRatedPower(e.target.value)}
           />
@@ -197,6 +206,7 @@ export function RegisterDevicePage() {
                 step="0.01"
                 min="0.01"
                 required
+                placeholder="13.5"
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
               />
@@ -206,6 +216,7 @@ export function RegisterDevicePage() {
                 inputMode="numeric"
                 min="0"
                 max="100"
+                placeholder="80"
                 value={stateOfCharge}
                 onChange={(e) => setStateOfCharge(e.target.value)}
               />
@@ -219,6 +230,7 @@ export function RegisterDevicePage() {
                 inputMode="numeric"
                 min="1"
                 required
+                placeholder="16"
                 value={panelCount}
                 onChange={(e) => setPanelCount(e.target.value)}
               />
@@ -229,6 +241,7 @@ export function RegisterDevicePage() {
                 step="0.01"
                 min="0.01"
                 required
+                placeholder="6.4"
                 value={peakOutput}
                 onChange={(e) => setPeakOutput(e.target.value)}
               />
@@ -243,6 +256,7 @@ export function RegisterDevicePage() {
                 step="0.01"
                 min="0.01"
                 required
+                placeholder="11.5"
                 value={maxCharge}
                 onChange={(e) => setMaxCharge(e.target.value)}
               />
