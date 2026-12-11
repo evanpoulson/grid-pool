@@ -25,11 +25,11 @@ export function BarChart({ bars, caption, height = 140 }: BarChartProps) {
   const zeroY = top + (max / range) * plot;
 
   const slot = width / Math.max(bars.length, 1);
-  const barWidth = Math.min(28, slot * 0.6);
+  const barWidth = Math.min(40, slot * 0.5);
 
   return (
     <figure className="m-0">
-      <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full" role="img" aria-label={caption}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto max-h-56 w-full" role="img" aria-label={caption}>
         {bars.map((bar, i) => {
           const h = (Math.abs(bar.value) / range) * plot;
           const x = i * slot + (slot - barWidth) / 2;
