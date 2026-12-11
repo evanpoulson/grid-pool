@@ -9,6 +9,7 @@ import { ProfilePage } from "./pages/ProfilePage";
 import { DevicesPage } from "./pages/owner/DevicesPage";
 import { OwnerDashboardPage } from "./pages/owner/OwnerDashboardPage";
 import { PaymentsPage } from "./pages/owner/PaymentsPage";
+import { RegisterDevicePage } from "./pages/owner/RegisterDevicePage";
 import { AddSitePage } from "./pages/owner/AddSitePage";
 import { SitesPage } from "./pages/owner/SitesPage";
 import { IntervalsPage } from "./pages/operator/IntervalsPage";
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/owner/sites" element={<SitesPage />} />
           <Route path="/owner/sites/new" element={<AddSitePage />} />
           <Route path="/owner/devices" element={<DevicesPage />} />
+          <Route path="/owner/devices/new" element={<RegisterDevicePage />} />
           <Route path="/owner/payments" element={<PaymentsPage />} />
         </Route>
       </Route>

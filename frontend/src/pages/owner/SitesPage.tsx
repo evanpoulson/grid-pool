@@ -124,7 +124,7 @@ export function SitesPage() {
                 )}
 
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <ButtonLink to={`/owner/devices?site=${site.site_id}`} variant="secondary" icon="plus">
+                  <ButtonLink to={`/owner/devices/new?site=${site.site_id}`} variant="secondary" icon="plus">
                     Add device here
                   </ButtonLink>
                   <Button variant="danger" disabled={blocker !== null} onClick={() => setRemoving(site)}>
