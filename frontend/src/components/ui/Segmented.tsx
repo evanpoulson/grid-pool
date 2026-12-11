@@ -35,7 +35,7 @@ export function Segmented<T extends string>({
   return (
     <div className="flex flex-col gap-1.5">
       {showLabel && <span className="text-sm font-medium leading-5">{label}</span>}
-      <div className="max-w-full overflow-x-auto">
+      <div className="no-scrollbar max-w-full overflow-x-auto">
         <div
           role="radiogroup"
           aria-label={label}

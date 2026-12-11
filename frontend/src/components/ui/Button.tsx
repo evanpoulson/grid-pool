@@ -14,7 +14,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 export function buttonClass(variant: ButtonVariant = "primary", full = false) {
   return [
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-[18px] text-[15px] font-semibold leading-5",
+    "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-[18px] text-[15px] font-semibold leading-5",
     "transition duration-150 ease-out active:scale-[0.98]",
     "disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
     full ? "w-full" : "",

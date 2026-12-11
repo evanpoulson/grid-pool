@@ -134,3 +134,11 @@ body {
     animation: none;
   }
 }
+
+/* sideways-scrolling rows (segmented filters) without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

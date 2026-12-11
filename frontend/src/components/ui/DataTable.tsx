@@ -12,6 +12,8 @@ export interface Column<T> {
   align?: "left" | "right";
   // optional second line under the cell, used for the title column
   sub?: (row: T) => ReactNode;
+  // only used for the phone cards (e.g. the single priority pill)
+  phoneOnly?: boolean;
 }
 
 interface DataTableProps<T> {
@@ -38,6 +40,7 @@ export function DataTable<T>({
   }
 
   const byRole = (role: MobileRole) => columns.filter((c) => c.mobile === role);
+  const desktopColumns = columns.filter((c) => !c.phoneOnly);
 
   return (
     <>
@@ -46,7 +49,7 @@ export function DataTable<T>({
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr>
-              {columns.map((col) => (
+              {desktopColumns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
@@ -68,7 +71,7 @@ export function DataTable<T>({
                   isSelected?.(row) ? "bg-field/60" : ""
                 }`}
               >
-                {columns.map((col) => (
+                {desktopColumns.map((col) => (
                   <td
                     key={col.key}
                     className={`px-4 py-3.5 align-middle first:pl-6 last:pr-6 ${
