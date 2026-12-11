@@ -183,7 +183,7 @@ export function Layout() {
       </header>
 
       <main className="min-w-0 flex-1 px-4 pb-[calc(49px+env(safe-area-inset-bottom)+16px)] pt-4 md:px-6 md:py-6 lg:px-10 lg:py-9">
-        <div className="max-w-[1200px]">
+        <div className="mx-auto max-w-[1200px]">
           <Outlet />
         </div>
       </main>
