@@ -416,3 +416,35 @@ def list_dispatches(
             params,
         )
         return cur.fetchall()
+
+
+@router.get("/payments")
+def list_payments(
+    user: CurrentUser = Depends(require_owner),
+    conn: psycopg.Connection = Depends(get_conn),
+):
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT p.payment_id, p.amount, p.status, p.paid_on,
+                   st.settlement_id, st.settled_on, st.interval_id,
+                   i.start_time, i.end_time, i.pool_price,
+                   pf.portfolio_name
+            FROM payment p
+            JOIN settlement st ON st.settlement_id = p.settlement_id
+            JOIN dispatch_interval i ON i.interval_id = st.interval_id
+            JOIN portfolio pf ON pf.portfolio_id = st.portfolio_id
+            WHERE p.owner_id = %s
+            ORDER BY st.settled_on DESC, p.payment_id DESC
+            """,
+            (user.user_id,),
+        )
+        payments = cur.fetchall()
+
+        cur.execute(
+            "SELECT payments, paid, pending FROM owner_earnings WHERE owner_id = %s",
+            (user.user_id,),
+        )
+        totals = cur.fetchone()
+
+    return {"payments": payments, "totals": totals}
