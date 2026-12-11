@@ -148,6 +148,8 @@ export const ownerApi = {
     apiFetch<Reading[]>(`/api/owner/devices/${encodeURIComponent(serial)}/readings`),
   dispatches: (days?: number) =>
     apiFetch<Dispatch[]>(`/api/owner/dispatches${days ? `?days=${days}` : ""}`),
+  payments: () => apiFetch<{ payments: Payment[]; totals: EarningsTotals }>("/api/owner/payments"),
+  paymentTrace: (paymentId: number) => apiFetch<PaymentTrace>(`/api/owner/payments/${paymentId}/trace`),
   updatePayoutMethod: (payout_method: PayoutMethod) =>
     apiFetch<{ payout_method: PayoutMethod }>("/api/owner/payout-method", {
       method: "PATCH",
@@ -202,6 +204,38 @@ export interface Dispatch {
   target_kw: number;
   // null until the interval has readings
   delivered_kwh: number | null;
+}
+
+export interface Payment {
+  payment_id: number;
+  amount: number;
+  status: "pending" | "paid" | "failed";
+  paid_on: string | null;
+  settlement_id: number;
+  settled_on: string;
+  interval_id: number;
+  start_time: string;
+  end_time: string;
+  pool_price: number;
+  portfolio_name: string;
+}
+
+export interface EarningsTotals {
+  payments: number;
+  paid: number;
+  pending: number;
+}
+
+export interface PaymentTrace extends Payment {
+  portfolio_id: number;
+  devices: {
+    serial_number: string;
+    manufacturer: string;
+    model: string;
+    energy_kwh: number;
+    revenue_share_pct: number;
+    amount: number;
+  }[];
 }
 
 export interface NewDevicePayload {
