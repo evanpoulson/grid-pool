@@ -53,7 +53,7 @@ All foreign keys use `ON DELETE RESTRICT`.
 | View | What it does |
 | :--- | :--- |
 | `PORTFOLIO_CAPACITY` | Counts online enrolled devices and sums exportable `Rated_power_kW` per portfolio (non-bidirectional EV chargers count as 0 kW export). |
-| `DELIVERED_ENERGY` | Joins `READING`, `DISPATCHED`, `DISPATCH_INTERVAL`, `ENROLLMENT` (matching `Enrolled_at <= Start_time` and `Ended_at IS NULL OR Ended_at > Start_time`), `DEVICE`, and `SITE`. Groups net positive `Energy_kWh` per device per interval with the portfolio and `Revenue_share_pct` active at that time. |
+| `DELIVERED_ENERGY` | Joins `READING`, `DISPATCHED`, `ENROLLMENT` (matching `Enrolled_at <= Reading_time` and `Ended_at IS NULL OR Ended_at > Reading_time`), `DEVICE`, and `SITE`. Groups net positive `Energy_kWh` per device per interval with the portfolio and `Revenue_share_pct` active at that reading time. |
 | `OWNER_EARNINGS` | Summarizes payment count, total paid, and total pending per owner. |
 
 ## Triggers (5)

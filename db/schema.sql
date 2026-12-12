@@ -266,7 +266,7 @@ LEFT JOIN EV_CHARGER c
 GROUP BY p.Portfolio_ID, p.Portfolio_name;
 
 -- Net positive energy exported by dispatched devices, matched to the enrollment
--- active at the start of the interval.
+-- active at the reading timestamp (half-open [Enrolled_at, Ended_at)).
 CREATE VIEW DELIVERED_ENERGY AS
 SELECT r.Interval_ID,
        e.Portfolio_ID,
@@ -278,12 +278,10 @@ FROM READING r
 JOIN DISPATCHED x
     ON x.Serial_number = r.Serial_number
    AND x.Interval_ID = r.Interval_ID
-JOIN DISPATCH_INTERVAL i
-    ON i.Interval_ID = r.Interval_ID
 JOIN ENROLLMENT e
     ON e.Serial_number = r.Serial_number
-   AND e.Enrolled_at <= i.Start_time
-   AND (e.Ended_at IS NULL OR e.Ended_at > i.Start_time)
+   AND e.Enrolled_at <= r.Reading_time
+   AND (e.Ended_at IS NULL OR e.Ended_at > r.Reading_time)
 JOIN DEVICE d
     ON d.Serial_number = r.Serial_number
 JOIN SITE s

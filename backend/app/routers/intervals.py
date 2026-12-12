@@ -66,8 +66,8 @@ def _interval_detail(conn: psycopg.Connection, interval_id: int):
                     JOIN enrollment e
                       ON e.serial_number = x.serial_number
                      AND e.portfolio_id = o.portfolio_id
-                     AND e.enrolled_at <= i.start_time
-                     AND (e.ended_at IS NULL OR e.ended_at > i.start_time)
+                     AND e.enrolled_at <= i.end_time
+                     AND (e.ended_at IS NULL OR e.ended_at > i.end_time)
                     WHERE x.interval_id = o.interval_id) AS dispatched_count,
                    (SELECT COUNT(DISTINCT r.serial_number)
                     FROM reading r
@@ -77,8 +77,8 @@ def _interval_detail(conn: psycopg.Connection, interval_id: int):
                     JOIN enrollment e
                       ON e.serial_number = r.serial_number
                      AND e.portfolio_id = o.portfolio_id
-                     AND e.enrolled_at <= i.start_time
-                     AND (e.ended_at IS NULL OR e.ended_at > i.start_time)
+                     AND e.enrolled_at <= r.reading_time
+                     AND (e.ended_at IS NULL OR e.ended_at > r.reading_time)
                     WHERE r.interval_id = o.interval_id) AS reading_count
             FROM offers o
             JOIN portfolio p ON p.portfolio_id = o.portfolio_id
@@ -115,8 +115,8 @@ def _interval_detail(conn: psycopg.Connection, interval_id: int):
             LEFT JOIN ev_charger ev ON ev.serial_number = d.serial_number
             LEFT JOIN enrollment e
                 ON e.serial_number = x.serial_number
-               AND e.enrolled_at <= i.start_time
-               AND (e.ended_at IS NULL OR e.ended_at > i.start_time)
+               AND e.enrolled_at <= i.end_time
+               AND (e.ended_at IS NULL OR e.ended_at > i.end_time)
             LEFT JOIN portfolio p ON p.portfolio_id = e.portfolio_id
             LEFT JOIN LATERAL (
                 SELECT r1.power_kw, r1.energy_kwh, r1.reading_time
@@ -237,6 +237,21 @@ def create_interval(
 
     with conn.transaction():
         with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT 1
+                FROM dispatch_interval
+                WHERE start_time < %s AND end_time > %s
+                LIMIT 1
+                """,
+                (end, start),
+            )
+            if cur.fetchone():
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="That time overlaps with an existing dispatch interval",
+                )
+
             cur.execute(
                 """
                 INSERT INTO dispatch_interval (start_time, end_time)
