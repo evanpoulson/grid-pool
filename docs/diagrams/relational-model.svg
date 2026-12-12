@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1080" width="1660" height="1080">
+<defs>
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 1.4; }
+    .box-new { fill: #ffffff; stroke: #047857; stroke-width: 1.8; }
+    .hdr { fill: #1e293b; }
+    .hdr-new { fill: #065f46; }
+    .t-hdr { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #ffffff; dominant-baseline: middle; }
+    .t-col { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #0f172a; dominant-baseline: middle; }
+    .t-pk { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; fill: #0f172a; text-decoration: underline; dominant-baseline: middle; }
+    .t-tag { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 9.5px; font-weight: 700; fill: #1d4ed8; dominant-baseline: middle; }
+    .t-fk { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 9.5px; fill: #475569; dominant-baseline: middle; }
+    .t-title { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .t-note { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 11px; fill: #475569; }
+  </style>
+</defs>
+<rect class="bg" width="1660" height="1080"/>
+<text x="30" y="34" class="t-title">GridPool: Updated Logical Relational Model (18 PostgreSQL 16 Tables)</text>
+<text x="30" y="54" class="t-note">Underlined = Primary Key | UK = Unique Key | All FKs use ON DELETE RESTRICT | Green header = added or updated since Report 2.</text>
+<rect class="box-new" x="30" y="80" width="355" height="168" rx="5"/>
+<path class="hdr-new" d="M35,80 h345 a5,5 0 0 1 5,5 v23 h-355 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="42" y="95.0">APP_USER</text>
+<text class="t-pk" x="42" y="123.0">User_ID</text>
+<text class="t-tag" x="198" y="123.0">PK</text>
+<line x1="31" y1="134" x2="384" y2="134" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="145.0">Email</text>
+<text class="t-tag" x="198" y="145.0">UK</text>
+<line x1="31" y1="156" x2="384" y2="156" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="167.0">Password_hash</text>
+<line x1="31" y1="178" x2="384" y2="178" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="189.0">First_name</text>
+<line x1="31" y1="200" x2="384" y2="200" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="211.0">Last_name</text>
+<line x1="31" y1="222" x2="384" y2="222" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="233.0">Account_status</text>
+<rect class="box" x="30" y="290" width="355" height="80" rx="5"/>
+<path class="hdr" d="M35,290 h345 a5,5 0 0 1 5,5 v23 h-355 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="42" y="305.0">USER_PHONE</text>
+<text class="t-pk" x="42" y="333.0">User_ID</text>
+<text class="t-tag" x="198" y="333.0">PK, FK</text>
+<text class="t-fk" x="246" y="333.0">-&gt; APP_USER</text>
+<line x1="31" y1="344" x2="384" y2="344" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-pk" x="42" y="355.0">Phone_number</text>
+<text class="t-tag" x="198" y="355.0">PK</text>
+<rect class="box" x="30" y="410" width="355" height="102" rx="5"/>
+<path class="hdr" d="M35,410 h345 a5,5 0 0 1 5,5 v23 h-355 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="42" y="425.0">OPERATOR</text>
+<text class="t-pk" x="42" y="453.0">User_ID</text>
+<text class="t-tag" x="198" y="453.0">PK, FK</text>
+<text class="t-fk" x="246" y="453.0">-&gt; APP_USER</text>
+<line x1="31" y1="464" x2="384" y2="464" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="475.0">Access_level</text>
+<line x1="31" y1="486" x2="384" y2="486" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="497.0">Job_title</text>
+<rect class="box" x="30" y="555" width="355" height="102" rx="5"/>
+<path class="hdr" d="M35,555 h345 a5,5 0 0 1 5,5 v23 h-355 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="42" y="570.0">OWNER</text>
+<text class="t-pk" x="42" y="598.0">User_ID</text>
+<text class="t-tag" x="198" y="598.0">PK, FK</text>
+<text class="t-fk" x="246" y="598.0">-&gt; APP_USER</text>
+<line x1="31" y1="609" x2="384" y2="609" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="620.0">Join_date</text>
+<line x1="31" y1="631" x2="384" y2="631" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="642.0">Payout_method</text>
+<rect class="box" x="30" y="700" width="355" height="168" rx="5"/>
+<path class="hdr" d="M35,700 h345 a5,5 0 0 1 5,5 v23 h-355 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="42" y="715.0">SITE</text>
+<text class="t-pk" x="42" y="743.0">Site_ID</text>
+<text class="t-tag" x="198" y="743.0">PK</text>
+<line x1="31" y1="754" x2="384" y2="754" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="765.0">Site_type</text>
+<line x1="31" y1="776" x2="384" y2="776" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="787.0">Street</text>
+<line x1="31" y1="798" x2="384" y2="798" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="809.0">City</text>
+<line x1="31" y1="820" x2="384" y2="820" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="831.0">Postal_code</text>
+<line x1="31" y1="842" x2="384" y2="842" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="42" y="853.0">Owner_ID</text>
+<text class="t-tag" x="198" y="853.0">FK</text>
+<text class="t-fk" x="246" y="853.0">-&gt; OWNER</text>
+<rect class="box-new" x="440" y="80" width="375" height="190" rx="5"/>
+<path class="hdr-new" d="M445,80 h365 a5,5 0 0 1 5,5 v23 h-375 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="452" y="95.0">DEVICE</text>
+<text class="t-pk" x="452" y="123.0">Serial_number</text>
+<text class="t-tag" x="608" y="123.0">PK</text>
+<line x1="441" y1="134" x2="814" y2="134" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="145.0">Manufacturer</text>
+<line x1="441" y1="156" x2="814" y2="156" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="167.0">Model</text>
+<line x1="441" y1="178" x2="814" y2="178" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="189.0">Rated_power_kW</text>
+<line x1="441" y1="200" x2="814" y2="200" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="211.0">Install_date</text>
+<line x1="441" y1="222" x2="814" y2="222" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="233.0">Status</text>
+<line x1="441" y1="244" x2="814" y2="244" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="255.0">Site_ID</text>
+<text class="t-tag" x="608" y="255.0">FK</text>
+<text class="t-fk" x="656" y="255.0">-&gt; SITE</text>
+<rect class="box" x="440" y="315" width="375" height="102" rx="5"/>
+<path class="hdr" d="M445,315 h365 a5,5 0 0 1 5,5 v23 h-375 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="452" y="330.0">BATTERY</text>
+<text class="t-pk" x="452" y="358.0">Serial_number</text>
+<text class="t-tag" x="608" y="358.0">PK, FK</text>
+<text class="t-fk" x="656" y="358.0">-&gt; DEVICE</text>
+<line x1="441" y1="369" x2="814" y2="369" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="380.0">Energy_capacity_kWh</text>
+<line x1="441" y1="391" x2="814" y2="391" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="402.0">State_of_charge</text>
+<rect class="box" x="440" y="460" width="375" height="102" rx="5"/>
+<path class="hdr" d="M445,460 h365 a5,5 0 0 1 5,5 v23 h-375 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="452" y="475.0">SOLAR_ARRAY</text>
+<text class="t-pk" x="452" y="503.0">Serial_number</text>
+<text class="t-tag" x="608" y="503.0">PK, FK</text>
+<text class="t-fk" x="656" y="503.0">-&gt; DEVICE</text>
+<line x1="441" y1="514" x2="814" y2="514" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="525.0">Panel_count</text>
+<line x1="441" y1="536" x2="814" y2="536" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="547.0">Peak_output_kW</text>
+<rect class="box" x="440" y="605" width="375" height="102" rx="5"/>
+<path class="hdr" d="M445,605 h365 a5,5 0 0 1 5,5 v23 h-375 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="452" y="620.0">EV_CHARGER</text>
+<text class="t-pk" x="452" y="648.0">Serial_number</text>
+<text class="t-tag" x="608" y="648.0">PK, FK</text>
+<text class="t-fk" x="656" y="648.0">-&gt; DEVICE</text>
+<line x1="441" y1="659" x2="814" y2="659" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="670.0">Max_charge_kW</text>
+<line x1="441" y1="681" x2="814" y2="681" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="692.0">Is_bidirectional</text>
+<rect class="box-new" x="440" y="750" width="375" height="168" rx="5"/>
+<path class="hdr-new" d="M445,750 h365 a5,5 0 0 1 5,5 v23 h-375 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="452" y="765.0">DEVICE_VERIFICATION</text>
+<text class="t-pk" x="452" y="793.0">Verification_ID</text>
+<text class="t-tag" x="608" y="793.0">PK</text>
+<line x1="441" y1="804" x2="814" y2="804" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="815.0">Serial_number</text>
+<text class="t-tag" x="608" y="815.0">FK</text>
+<text class="t-fk" x="656" y="815.0">-&gt; DEVICE</text>
+<line x1="441" y1="826" x2="814" y2="826" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="837.0">Operator_ID</text>
+<text class="t-tag" x="608" y="837.0">FK</text>
+<text class="t-fk" x="656" y="837.0">-&gt; OPERATOR</text>
+<line x1="441" y1="848" x2="814" y2="848" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="859.0">Verified_on</text>
+<line x1="441" y1="870" x2="814" y2="870" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="881.0">Result</text>
+<line x1="441" y1="892" x2="814" y2="892" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="452" y="903.0">Notes</text>
+<rect class="box" x="865" y="80" width="365" height="124" rx="5"/>
+<path class="hdr" d="M870,80 h355 a5,5 0 0 1 5,5 v23 h-365 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="877" y="95.0">PORTFOLIO</text>
+<text class="t-pk" x="877" y="123.0">Portfolio_ID</text>
+<text class="t-tag" x="1033" y="123.0">PK</text>
+<line x1="866" y1="134" x2="1229" y2="134" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="145.0">Portfolio_name</text>
+<text class="t-tag" x="1033" y="145.0">UK</text>
+<line x1="866" y1="156" x2="1229" y2="156" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="167.0">Created_date</text>
+<line x1="866" y1="178" x2="1229" y2="178" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="189.0">Operator_ID</text>
+<text class="t-tag" x="1033" y="189.0">FK</text>
+<text class="t-fk" x="1081" y="189.0">-&gt; OPERATOR</text>
+<rect class="box-new" x="865" y="250" width="365" height="168" rx="5"/>
+<path class="hdr-new" d="M870,250 h355 a5,5 0 0 1 5,5 v23 h-365 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="877" y="265.0">ENROLLMENT</text>
+<text class="t-pk" x="877" y="293.0">Enrollment_ID</text>
+<text class="t-tag" x="1033" y="293.0">PK</text>
+<line x1="866" y1="304" x2="1229" y2="304" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="315.0">Serial_number</text>
+<text class="t-tag" x="1033" y="315.0">FK</text>
+<text class="t-fk" x="1081" y="315.0">-&gt; DEVICE</text>
+<line x1="866" y1="326" x2="1229" y2="326" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="337.0">Portfolio_ID</text>
+<text class="t-tag" x="1033" y="337.0">FK</text>
+<text class="t-fk" x="1081" y="337.0">-&gt; PORTFOLIO</text>
+<line x1="866" y1="348" x2="1229" y2="348" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="359.0">Enrolled_at</text>
+<line x1="866" y1="370" x2="1229" y2="370" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="381.0">Ended_at</text>
+<line x1="866" y1="392" x2="1229" y2="392" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="403.0">Revenue_share_pct</text>
+<rect class="box" x="865" y="470" width="365" height="124" rx="5"/>
+<path class="hdr" d="M870,470 h355 a5,5 0 0 1 5,5 v23 h-365 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="877" y="485.0">OFFERS</text>
+<text class="t-pk" x="877" y="513.0">Portfolio_ID</text>
+<text class="t-tag" x="1033" y="513.0">PK, FK</text>
+<text class="t-fk" x="1081" y="513.0">-&gt; PORTFOLIO</text>
+<line x1="866" y1="524" x2="1229" y2="524" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-pk" x="877" y="535.0">Interval_ID</text>
+<text class="t-tag" x="1033" y="535.0">PK, FK</text>
+<text class="t-fk" x="1081" y="535.0">-&gt; DISPATCH_INTERVAL</text>
+<line x1="866" y1="546" x2="1229" y2="546" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="557.0">Offered_kW</text>
+<line x1="866" y1="568" x2="1229" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="579.0">Offer_price</text>
+<rect class="box" x="865" y="640" width="365" height="124" rx="5"/>
+<path class="hdr" d="M870,640 h355 a5,5 0 0 1 5,5 v23 h-365 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="877" y="655.0">DISPATCHED</text>
+<text class="t-pk" x="877" y="683.0">Serial_number</text>
+<text class="t-tag" x="1033" y="683.0">PK, FK</text>
+<text class="t-fk" x="1081" y="683.0">-&gt; DEVICE</text>
+<line x1="866" y1="694" x2="1229" y2="694" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-pk" x="877" y="705.0">Interval_ID</text>
+<text class="t-tag" x="1033" y="705.0">PK, FK</text>
+<text class="t-fk" x="1081" y="705.0">-&gt; DISPATCH_INTERVAL</text>
+<line x1="866" y1="716" x2="1229" y2="716" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="727.0">Target_kW</text>
+<line x1="866" y1="738" x2="1229" y2="738" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="877" y="749.0">Command</text>
+<rect class="box-new" x="1280" y="80" width="350" height="146" rx="5"/>
+<path class="hdr-new" d="M1285,80 h340 a5,5 0 0 1 5,5 v23 h-350 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="1292" y="95.0">DISPATCH_INTERVAL</text>
+<text class="t-pk" x="1292" y="123.0">Interval_ID</text>
+<text class="t-tag" x="1448" y="123.0">PK</text>
+<line x1="1281" y1="134" x2="1629" y2="134" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="145.0">Start_time</text>
+<text class="t-tag" x="1448" y="145.0">UK</text>
+<line x1="1281" y1="156" x2="1629" y2="156" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="167.0">End_time</text>
+<line x1="1281" y1="178" x2="1629" y2="178" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="189.0">Pool_price</text>
+<line x1="1281" y1="200" x2="1629" y2="200" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="211.0">Status</text>
+<rect class="box" x="1280" y="275" width="350" height="146" rx="5"/>
+<path class="hdr" d="M1285,275 h340 a5,5 0 0 1 5,5 v23 h-350 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="1292" y="290.0">READING</text>
+<text class="t-pk" x="1292" y="318.0">Serial_number</text>
+<text class="t-tag" x="1448" y="318.0">PK, FK</text>
+<text class="t-fk" x="1496" y="318.0">-&gt; DEVICE</text>
+<line x1="1281" y1="329" x2="1629" y2="329" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-pk" x="1292" y="340.0">Reading_time</text>
+<text class="t-tag" x="1448" y="340.0">PK</text>
+<line x1="1281" y1="351" x2="1629" y2="351" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="362.0">Power_kW</text>
+<line x1="1281" y1="373" x2="1629" y2="373" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="384.0">Energy_kWh</text>
+<line x1="1281" y1="395" x2="1629" y2="395" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="406.0">Interval_ID</text>
+<text class="t-tag" x="1448" y="406.0">FK</text>
+<text class="t-fk" x="1496" y="406.0">-&gt; DISPATCH_INTERVAL</text>
+<rect class="box" x="1280" y="470" width="350" height="146" rx="5"/>
+<path class="hdr" d="M1285,470 h340 a5,5 0 0 1 5,5 v23 h-350 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="1292" y="485.0">SETTLEMENT</text>
+<text class="t-pk" x="1292" y="513.0">Settlement_ID</text>
+<text class="t-tag" x="1448" y="513.0">PK</text>
+<line x1="1281" y1="524" x2="1629" y2="524" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="535.0">Total_revenue</text>
+<line x1="1281" y1="546" x2="1629" y2="546" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="557.0">Settled_on</text>
+<line x1="1281" y1="568" x2="1629" y2="568" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="579.0">Portfolio_ID</text>
+<text class="t-tag" x="1448" y="579.0">UK, FK</text>
+<text class="t-fk" x="1496" y="579.0">-&gt; PORTFOLIO</text>
+<line x1="1281" y1="590" x2="1629" y2="590" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="601.0">Interval_ID</text>
+<text class="t-tag" x="1448" y="601.0">UK, FK</text>
+<text class="t-fk" x="1496" y="601.0">-&gt; DISPATCH_INTERVAL</text>
+<rect class="box" x="1280" y="665" width="350" height="168" rx="5"/>
+<path class="hdr" d="M1285,665 h340 a5,5 0 0 1 5,5 v23 h-350 v-23 a5,5 0 0 1 5,-5 z"/>
+<text class="t-hdr" x="1292" y="680.0">PAYMENT</text>
+<text class="t-pk" x="1292" y="708.0">Payment_ID</text>
+<text class="t-tag" x="1448" y="708.0">PK</text>
+<line x1="1281" y1="719" x2="1629" y2="719" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="730.0">Amount</text>
+<line x1="1281" y1="741" x2="1629" y2="741" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="752.0">Paid_on</text>
+<line x1="1281" y1="763" x2="1629" y2="763" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="774.0">Status</text>
+<line x1="1281" y1="785" x2="1629" y2="785" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="796.0">Settlement_ID</text>
+<text class="t-tag" x="1448" y="796.0">UK, FK</text>
+<text class="t-fk" x="1496" y="796.0">-&gt; SETTLEMENT</text>
+<line x1="1281" y1="807" x2="1629" y2="807" stroke="#e2e8f0" stroke-width="1"/>
+<text class="t-col" x="1292" y="818.0">Owner_ID</text>
+<text class="t-tag" x="1448" y="818.0">UK, FK</text>
+<text class="t-fk" x="1496" y="818.0">-&gt; OWNER</text>
+<rect x="30" y="918" width="1600" height="136" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<text x="48" y="942" class="t-hdr" style="fill:#0f172a;">Database Objects Beyond Base Tables</text>
+<text x="48" y="966" class="t-note"><tspan font-weight="700" fill="#0f172a">Views (3):</tspan> PORTFOLIO_CAPACITY (derived exportable kW), DELIVERED_ENERGY (dispatched positive kWh matched to enrollment at Reading_time), OWNER_EARNINGS (paid/pending totals).</text>
+<text x="48" y="988" class="t-note"><tspan font-weight="700" fill="#0f172a">Triggers (5 functions):</tspan> check_user_role (disjoint roles), check_device_type (disjoint subtypes), check_device_enrollable (approved &amp; not retired), check_reading_interval (hour-ending), keep_history (blocks DELETE on 15 tables).</text>
+<text x="48" y="1010" class="t-note"><tspan font-weight="700" fill="#0f172a">Stored Procedures (3):</tspan> prepare_offer(portfolio, interval, price), dispatch_portfolio(portfolio, interval), settle_interval(interval).</text>
+<text x="48" y="1032" class="t-note"><tspan font-weight="700" fill="#0f172a">Indexes (12 explicit):</tspan> UNIQUE partial one_open_enrollment (Serial_number WHERE Ended_at IS NULL), idx_verification_latest, idx_enrollment_active_portfolio, idx_reading_interval, idx_payment_owner, + 7 FK indexes.</text>
+</svg>

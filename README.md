@@ -65,8 +65,11 @@ All demo accounts use password `password123`:
 
 ## Docs
 
-Design diagrams, schema notes, API endpoints, UI spec, and the user manual are in [`docs/`](docs/README.md):
+Final report, demo guide, design diagrams, schema notes, API endpoints, UI spec, and the user manual are in [`docs/`](docs/README.md):
 
+- [docs/GridPool_Final_Report.pdf](docs/GridPool_Final_Report.pdf): compiled CPSC 471 Final Report PDF
+- [docs/final-report.md](docs/final-report.md): Final Report source
+- [docs/demo-guide.md](docs/demo-guide.md): live TA demonstration guide and runsheet
 - [docs/README.md](docs/README.md): overview of the docs and changelog since Reports 1 to 3
 - [docs/user-manual.md](docs/user-manual.md): step-by-step user manual and live demo walkthrough
 - [docs/eerd.md](docs/eerd.md): updated EERD, entities, relationships, and assumptions
@@ -85,5 +88,5 @@ grid-pool/
 │   └── seed.sql             # sample Alberta data with working bcrypt hashes
 ├── backend/                 # FastAPI + psycopg REST API (45 endpoints)
 ├── frontend/                # React + Vite + Tailwind web app
-└── docs/                    # EERD, RM, functional design, UI spec, user manual, work split
+└── docs/                    # final report PDF, demo guide, SVG diagrams, and design docs
 ```

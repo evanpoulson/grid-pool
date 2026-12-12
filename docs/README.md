@@ -4,6 +4,10 @@ Updated design docs and user manual for GridPool (CPSC 471, Group 26, T04). Thes
 
 ## Files
 
+- [GridPool_Final_Report.pdf](GridPool_Final_Report.pdf): compiled CPSC 471 Final Report PDF ready for submission
+- [final-report.md](final-report.md): markdown source for the Final Report
+- [demo-guide.md](demo-guide.md): live TA demonstration runsheet, reset steps, and Q&A notes
+- [diagrams/eerd.svg](diagrams/eerd.svg) & [diagrams/relational-model.svg](diagrams/relational-model.svg): vector EERD and logical relational model diagrams
 - [eerd.md](eerd.md): updated EERD diagram, entity and relationship tables, and revised assumptions
 - [relational-model.md](relational-model.md): all 18 tables, constraints, views, triggers, stored procedures, and indexes
 - [functional-design.md](functional-design.md): use case diagram, end-user feature list, operator access rules, and all 45 REST API routes
