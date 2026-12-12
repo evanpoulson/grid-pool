@@ -165,17 +165,17 @@ def dispatch_history_report(
                    f.offered_kw::float AS offered_kw,
                    f.offer_price::float AS offer_price,
                    i.pool_price::float AS pool_price,
-                   COALESCE(SUM(e.energy_kwh), 0)::float AS delivered_kwh
+                   COALESCE(del.delivered_kwh, 0)::float AS delivered_kwh
             FROM offers f
             JOIN dispatch_interval i ON i.interval_id = f.interval_id
             JOIN portfolio p ON p.portfolio_id = f.portfolio_id
-            LEFT JOIN delivered_energy e
-                ON e.interval_id = f.interval_id
-               AND e.portfolio_id = f.portfolio_id
+            LEFT JOIN LATERAL (
+                SELECT SUM(e.energy_kwh) AS delivered_kwh
+                FROM delivered_energy e
+                WHERE e.interval_id = f.interval_id
+                  AND e.portfolio_id = f.portfolio_id
+            ) del ON TRUE
             {where_sql}
-            GROUP BY i.interval_id, i.start_time, i.end_time, i.status,
-                     f.portfolio_id, p.portfolio_name,
-                     f.offered_kw, f.offer_price, i.pool_price
             ORDER BY i.start_time DESC, f.portfolio_id
             """,
             params,
