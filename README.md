@@ -3,19 +3,19 @@
 CPSC 471 (Group 26, T04)
 Kevin Hu, Evan Poulson
 
-GridPool is a mobile-friendly web app backed by PostgreSQL 16 for running a small virtual power plant (VPP). Owners register their sites and devices (batteries, solar arrays, EV chargers), operators verify devices and group them into portfolios, and the database handles offer capacity, dispatch instructions, telemetry readings, and revenue settlement per interval.
+GridPool is a mobile-friendly web app backed by PostgreSQL 16 for running a virtual power plant (VPP) in Alberta's wholesale electricity market. Owners register their sites and devices (batteries, solar arrays, EV chargers), operators verify devices and group them into portfolios, and PostgreSQL handles offer capacity, dispatch instructions, telemetry readings, and auditable revenue settlement per interval.
 
 ## Stack
 
-- **Database:** PostgreSQL 16 in Docker (18 tables, 3 views, 5 trigger functions, 3 stored procedures, and indexes on foreign keys and lookup columns)
-- **Backend:** Python, FastAPI, and `psycopg` (raw parameterized SQL so we call our views, triggers, transactions, and stored procedures directly)
-- **Frontend:** React (Vite, TypeScript, Tailwind CSS), laid out for mobile first
+- **Database:** PostgreSQL 16 in Docker (18 tables, 3 views, 5 trigger functions, 3 stored procedures, and 12 explicit indexes)
+- **Backend:** Python, FastAPI, and `psycopg` (raw parameterized SQL calling views, triggers, transactions, and stored procedures directly)
+- **Frontend:** React 19 (Vite, TypeScript, Tailwind CSS 4) with light/dark mode and desktop, tablet, and phone layouts
 
 ## Quick Start
 
 ### 1. Start PostgreSQL 16
 
-Make sure Docker Desktop is running, then from the repo root:
+Make sure OrbStack or Docker Desktop is running, then from the repo root:
 
 ```bash
 cp .env.example .env
@@ -65,13 +65,15 @@ All demo accounts use password `password123`:
 
 ## Docs
 
-Design diagrams, schema notes, API endpoints, and our work split are in [`docs/`](docs/README.md):
+Design diagrams, schema notes, API endpoints, UI spec, and the user manual are in [`docs/`](docs/README.md):
 
-- [docs/README.md](docs/README.md): overview of the docs and what changed since Reports 1 to 3
+- [docs/README.md](docs/README.md): overview of the docs and changelog since Reports 1 to 3
+- [docs/user-manual.md](docs/user-manual.md): step-by-step user manual and live demo walkthrough
 - [docs/eerd.md](docs/eerd.md): updated EERD, entities, relationships, and assumptions
 - [docs/relational-model.md](docs/relational-model.md): 18 tables, views, triggers, stored procedures, and indexes
-- [docs/functional-design.md](docs/functional-design.md): use case diagram, user functionalities, permissions, and API routes
-- [docs/work-split.md](docs/work-split.md): how we are splitting the work and git branches
+- [docs/functional-design.md](docs/functional-design.md): use case diagram, user functionalities, permissions, and all 45 API routes
+- [docs/design.md](docs/design.md): UI design tokens, component spec, and responsive behavior
+- [docs/work-split.md](docs/work-split.md): team ownership, completion status, and final checklist
 
 ## Repo Layout
 
@@ -79,9 +81,9 @@ Design diagrams, schema notes, API endpoints, and our work split are in [`docs/`
 grid-pool/
 ├── docker-compose.yml       # PostgreSQL 16
 ├── db/
-│   ├── schema.sql           # tables, indexes, views, triggers, stored procedures
+│   ├── schema.sql           # 18 tables, 12 indexes, 3 views, 5 trigger functions, 3 procedures
 │   └── seed.sql             # sample Alberta data with working bcrypt hashes
-├── backend/                 # FastAPI + psycopg REST API
+├── backend/                 # FastAPI + psycopg REST API (45 endpoints)
 ├── frontend/                # React + Vite + Tailwind web app
-└── docs/                    # EERD, RM, functional design, work split
+└── docs/                    # EERD, RM, functional design, UI spec, user manual, work split
 ```
