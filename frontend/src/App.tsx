@@ -16,10 +16,12 @@ import { PaymentsPage } from "./pages/owner/PaymentsPage";
 import { RegisterDevicePage } from "./pages/owner/RegisterDevicePage";
 import { AddSitePage } from "./pages/owner/AddSitePage";
 import { SitesPage } from "./pages/owner/SitesPage";
+import { IntervalDetailPage } from "./pages/operator/IntervalDetailPage";
 import { IntervalsPage } from "./pages/operator/IntervalsPage";
 import { OperatorDashboardPage } from "./pages/operator/OperatorDashboardPage";
 import { OperatorPaymentsPage } from "./pages/operator/OperatorPaymentsPage";
 import { OperatorsPage } from "./pages/operator/OperatorsPage";
+import { PortfolioDetailPage } from "./pages/operator/PortfolioDetailPage";
 import { PortfoliosPage } from "./pages/operator/PortfoliosPage";
 import { ReportsPage } from "./pages/operator/ReportsPage";
 import { VerificationQueuePage } from "./pages/operator/VerificationQueuePage";
@@ -59,7 +61,9 @@ export default function App() {
           <Route path="/operator/verifications" element={<VerificationQueuePage />} />
           <Route path="/operator/verifications/:serial" element={<VerifyDevicePage />} />
           <Route path="/operator/portfolios" element={<PortfoliosPage />} />
+          <Route path="/operator/portfolios/:portfolioId" element={<PortfolioDetailPage />} />
           <Route path="/operator/intervals" element={<IntervalsPage />} />
+          <Route path="/operator/intervals/:intervalId" element={<IntervalDetailPage />} />
           <Route path="/operator/payments" element={<OperatorPaymentsPage />} />
           <Route path="/operator/reports" element={<ReportsPage />} />
           <Route path="/operator/users" element={<OperatorsPage />} />
