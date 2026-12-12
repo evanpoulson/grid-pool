@@ -176,7 +176,7 @@ def dispatch_history_report(
             GROUP BY i.interval_id, i.start_time, i.end_time, i.status,
                      f.portfolio_id, p.portfolio_name,
                      f.offered_kw, f.offer_price, i.pool_price
-            ORDER BY i.start_time DESC, p.portfolio_id
+            ORDER BY i.start_time DESC, f.portfolio_id
             """,
             params,
         )

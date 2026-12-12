@@ -148,7 +148,7 @@ def _interval_detail(conn: psycopg.Connection, interval_id: int):
                 JOIN app_user u ON u.user_id = de.owner_id
                 WHERE de.interval_id = %s
                 GROUP BY de.portfolio_id, p.portfolio_name, de.owner_id, u.first_name, u.last_name
-                ORDER BY p.portfolio_id, u.last_name, u.first_name
+                ORDER BY de.portfolio_id, u.last_name, u.first_name
                 """,
                 (interval_id,),
             )
