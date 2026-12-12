@@ -149,7 +149,7 @@ def dispatch_history_report(
     params: list[object] = []
 
     if days is not None:
-        clauses.append("i.start_time >= CURRENT_TIMESTAMP - (%s || ' days')::interval")
+        clauses.append("i.start_time >= CURRENT_TIMESTAMP - make_interval(days => %s)")
         params.append(days)
     if portfolio_id is not None:
         clauses.append("f.portfolio_id = %s")
@@ -192,7 +192,7 @@ def revenue_report(
     date_filter = ""
     params: list[object] = []
     if days is not None:
-        date_filter = "WHERE i.start_time >= CURRENT_TIMESTAMP - (%s || ' days')::interval"
+        date_filter = "WHERE i.start_time >= CURRENT_TIMESTAMP - make_interval(days => %s)"
         params.append(days)
 
     with conn.cursor() as cur:
@@ -237,7 +237,7 @@ def revenue_report(
                        SELECT SUM(de.energy_kwh)
                        FROM delivered_energy de
                        JOIN dispatch_interval i2 ON i2.interval_id = de.interval_id
-                       {"WHERE i2.start_time >= CURRENT_TIMESTAMP - (%s || ' days')::interval" if days is not None else ""}
+                       {"WHERE i2.start_time >= CURRENT_TIMESTAMP - make_interval(days => %s)" if days is not None else ""}
                    ), 0)::float AS total_delivered_kwh
             FROM offers f
             JOIN dispatch_interval i ON i.interval_id = f.interval_id
