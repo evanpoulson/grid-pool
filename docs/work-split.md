@@ -1,65 +1,43 @@
-# GridPool: Work Split and Schedule
+# GridPool: Work Split and Status
 
-Target: done before Tuesday, December 15, 2026
+Target: Tuesday, December 15, 2026
 Team: Evan Poulson and Kevin Hu (Group 26, T04)
 Stack: PostgreSQL 16 (Docker) + FastAPI (`psycopg` raw SQL) + React (Vite, TypeScript, Tailwind CSS)
 
-## Shared Setup (First)
+## Status Summary
 
-We get one shared starter setup onto `main` first so neither of us is blocked:
+All core software tracks are implemented, verified against PostgreSQL 16, and merged into `main`:
 
-1. `docker-compose.yml` running PostgreSQL 16, plus `db/schema.sql` and `db/seed.sql` (with real bcrypt passwords for demo accounts).
-2. `backend/` starter: FastAPI app, `psycopg` connection pool, auth middleware (`require_owner`, `require_operator`, `require_full_operator`), DB error mapping, `/api/auth/*` and `/api/me/*` routes, and stub routers for both tracks.
-3. `frontend/` starter: React + Vite + Tailwind layout, API client, auth context, Owner and Operator login pages, Owner signup, and stubbed routes.
+- **Shared Setup:** Done (`docker-compose.yml`, `db/schema.sql`, `db/seed.sql`, FastAPI pool/auth/error handling, React shell).
+- **Track A (Owner Portal, Verification Queue, and UI Design System):** Done (Kevin, PRs #1 to #20).
+- **Track B (Operator Portfolios, Intervals, Telemetry Simulator, Payouts, Reports, and Staff):** Done (Evan, PR #21).
 
-## Who Owns What
+## Ownership Breakdown
 
-Instead of splitting strictly frontend vs. backend, each person owns both the FastAPI routes and the React pages for their half.
-
-### Track A: Owner Side + Device Verification
+### Track A: Owner Side + Device Verification + Design System (Done)
 - **Backend:** `backend/app/routers/owner.py`, `backend/app/routers/verifications.py`
-- **Frontend:** `frontend/src/pages/owner/*`, `frontend/src/pages/operator/VerificationQueuePage.tsx`
-- **Tasks:**
-  1. Owner signup (user + owner + first site in one transaction), profile & phone numbers, payout method, account deactivation.
-  2. Sites list, add site, delete empty site (show clean error when a site still has devices).
-  3. Register device form (Battery / Solar Array / EV Charger fields + serial formatting), online/offline toggle, retire device.
-  4. Owner views: devices with verification status/notes, device readings, dispatch history (target vs. delivered), payments + `OWNER_EARNINGS` totals, and the payment-to-readings trace page.
-  5. Operator verification queue: pending and rejected devices, duplicate-model warning for the same owner, approve/reject with notes.
-- **Report/Deliverables:**
-  - Updated EERD and RM diagrams (matching `docs/eerd.md` and `docs/relational-model.md`).
-  - Final report updates.
+- **Frontend:** `docs/design.md`, `frontend/src/components/ui/*`, `frontend/src/pages/owner/*`, `frontend/src/pages/operator/VerificationQueuePage.tsx`, `VerifyDevicePage.tsx`
+- **Delivered:**
+  1. Light/dark design tokens, responsive desktop/tablet/phone shell, and house SVG scene.
+  2. Owner signup (user + owner + first site), profile and phone numbers, payout method, account deactivation.
+  3. Sites CRUD (with empty-site and at-least-one-site guards).
+  4. Device registration (Battery / Solar Array / EV Charger), status toggle (approved devices only), retire device.
+  5. Owner views: devices with verification status/notes, device readings, dispatch history, payments + `OWNER_EARNINGS`, and payment-to-readings trace.
+  6. Operator verification queue with duplicate-model warning and required rejection notes.
 
-### Track B: Operator Side + Telemetry Simulator + Reports
+### Track B: Operator Side + Telemetry Simulator + Reports (Done)
 - **Backend:** `backend/app/routers/portfolios.py`, `backend/app/routers/intervals.py`, `backend/app/routers/reports.py`, `backend/app/routers/operators.py`
-- **Frontend:** `frontend/src/pages/operator/PortfoliosPage.tsx`, `IntervalsPage.tsx`, `PaymentsPage.tsx`, `ReportsPage.tsx`, `OperatorsPage.tsx`
-- **Tasks:**
-  1. Operator accounts: list operators, add operator, switch `view_only` / `full` access, hide write buttons for `view_only`.
-  2. Portfolios: create, rename, delete unused, enroll verified devices (`Revenue_share_pct`), move devices between portfolios, view enrollment history.
-  3. Intervals and market cycle:
-     - Open new intervals
-     - `CALL prepare_offer(...)` and edit offer price while `upcoming`
-     - `CALL dispatch_portfolio(...)`
-     - Telemetry simulator: button to insert realistic hour-ending `READING` rows for dispatched devices and update `BATTERY.State_of_charge`
-     - Enter `Pool_price` (mark `cleared`) and `CALL settle_interval(...)`
-     - Mark pending payments as `paid`
-  4. Reports: fleet capacity (`PORTFOLIO_CAPACITY`), dispatch history (offered vs. delivered), settlement revenue vs. owner payouts vs. GridPool fee.
-- **Report/Deliverables:**
-  - User manual with screenshots.
-  - Presentation slides and demo walkthrough.
+- **Frontend:** `frontend/src/components/PortfolioPanel.tsx`, `IntervalPanel.tsx`, `frontend/src/pages/operator/OperatorDashboardPage.tsx`, `PortfoliosPage.tsx`, `PortfolioDetailPage.tsx`, `IntervalsPage.tsx`, `IntervalDetailPage.tsx`, `OperatorPaymentsPage.tsx`, `ReportsPage.tsx`, `OperatorsPage.tsx`
+- **Delivered:**
+  1. Operator accounts: list, create, toggle `view_only` / `full` access (protects the last active full-access operator).
+  2. Portfolios: create, rename, delete unused, enroll/move/remove approved devices keeping history, view enrollment history.
+  3. Intervals and market cycle: non-overlapping intervals, `CALL prepare_offer`, edit offer price while `upcoming`, `CALL dispatch_portfolio`, one-click telemetry simulator (updates battery SoC), pool price clearing, settlement preview, `CALL settle_interval`, and owner payouts.
+  4. Reports: fleet capacity (`PORTFOLIO_CAPACITY`) + capacity by device type chart, dispatch history (offered vs. delivered), settlement revenue vs. owner payouts vs. GridPool fee, daily delivered energy chart, and CSV export.
 
-## Git Rules
+## Remaining Before Tuesday (Dec 15)
 
-- Keep `main` working at all times.
-- Make a branch per feature (`feat/owner-devices`, `feat/operator-intervals`, etc.).
-- Stay inside your own router and page folders to avoid merge conflicts.
-- Small, clear commits (`feat:`, `fix:`, `docs:`, `chore:`).
-
-## Schedule (Thu Dec 10 to Mon Dec 14)
-
-| Day | Target |
-| :--- | :--- |
-| **Wed night / Thu morning** | Shared setup on `main` (Docker Postgres, `schema.sql`, `seed.sql`, FastAPI auth skeleton, React shell). Both laptops running locally. |
-| **Thu afternoon to Fri** | Core CRUD for Track A (sites, devices, verification) and Track B (portfolios, enrollments, intervals, offers, dispatch). |
-| **Sat** | Telemetry simulator, `settle_interval`, payouts, payment trace, and reports. Full 8-step flow working end to end. |
-| **Sun** | Mobile layout cleanup, test DB constraint/trigger errors in the UI (blocked deletes, duplicate serials, unverified enrollments, `view_only` restrictions), bug fixes. |
-| **Mon** | Updated EERD & RM diagrams, final report, user manual screenshots, slides, peer evals, and full demo dry run. |
+- [ ] Export updated EERD and RM diagrams (Draw.io / Lucidchart matching `docs/eerd.md` and `docs/relational-model.md`) for the final report PDF.
+- [ ] Assemble final report PDF (include updated diagrams, assumptions, and SQL summary).
+- [ ] Capture screenshots for `docs/user-manual.md` / final submission package if required.
+- [ ] Prepare presentation slides and run through the 8-step demo script in `docs/user-manual.md`.
+- [ ] Submit peer evaluations on D2L.

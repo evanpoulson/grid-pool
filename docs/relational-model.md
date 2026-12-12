@@ -36,6 +36,7 @@ All foreign keys use `ON DELETE RESTRICT`.
     - `End_time > Start_time`, `Pool_price >= 0`
     - `Status IN ('upcoming', 'active', 'cleared', 'settled')`, default `'upcoming'`
     - `Status IN ('upcoming', 'active') OR Pool_price IS NOT NULL`
+    - Non-overlapping windows (`start_time < new_end AND end_time > new_start`) are checked before insert in the backend
 14. **OFFERS** (`Portfolio_ID` PK/FK -> `PORTFOLIO.Portfolio_ID`, `Interval_ID` PK/FK -> `DISPATCH_INTERVAL.Interval_ID`, `Offered_kW`, `Offer_price`)
     - `Offered_kW > 0`, `Offer_price >= 0`
 15. **DISPATCHED** (`Serial_number` PK/FK -> `DEVICE.Serial_number`, `Interval_ID` PK/FK -> `DISPATCH_INTERVAL.Interval_ID`, `Target_kW`, `Command`)
