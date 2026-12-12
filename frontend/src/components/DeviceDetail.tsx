@@ -21,7 +21,7 @@ function specTiles(device: Device): { label: string; value: string }[] {
     return [
       {
         label: "Battery charge",
-        value: device.state_of_charge != null ? `${device.state_of_charge}%` : "—",
+        value: device.state_of_charge != null ? `${device.state_of_charge}%` : "-",
       },
       { label: "Capacity", value: `${device.energy_capacity_kwh} kWh` },
       rated,
@@ -203,7 +203,7 @@ export function DeviceDetail({ device, onChange }: DeviceDetailProps) {
                 <span className="text-[13px] text-muted">{formatDateTime(device.verified_on)}</span>
               )}
             </div>
-            {device.verification_notes && <p className="mt-1">“{device.verification_notes}”</p>}
+            {device.verification_notes && <p className="mt-1">"{device.verification_notes}"</p>}
           </div>
         )}
       </Card>

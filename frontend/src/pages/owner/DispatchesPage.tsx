@@ -81,7 +81,7 @@ export function DispatchesPage() {
       align: "right",
       mobile: "hide",
       wideOnly: true,
-      render: (r) => (r.pool_price === null ? <span className="text-muted">—</span> : formatPrice(r.pool_price)),
+      render: (r) => (r.pool_price === null ? <span className="text-muted">-</span> : formatPrice(r.pool_price)),
     },
     {
       key: "status",

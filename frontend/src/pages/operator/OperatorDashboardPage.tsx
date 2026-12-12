@@ -54,13 +54,13 @@ export function OperatorDashboardPage() {
         <StatTile
           loading={loading}
           label="Waiting for verification"
-          value={data ? data.verification_count : "—"}
+          value={data ? data.verification_count : "-"}
           sub={data && data.verification_count === 0 ? "All caught up" : "Pending or rejected"}
         />
         <StatTile
           loading={loading}
           label="Online capacity"
-          value={data ? formatKw(data.total_online_capacity_kw) : "—"}
+          value={data ? formatKw(data.total_online_capacity_kw) : "-"}
           sub={
             data
               ? `${data.total_online_devices} online ${data.total_online_devices === 1 ? "device" : "devices"}`
@@ -70,13 +70,13 @@ export function OperatorDashboardPage() {
         <StatTile
           loading={loading}
           label="Current interval"
-          value={current ? `#${current.interval_id}` : "—"}
+          value={current ? `#${current.interval_id}` : "-"}
           sub={currentPill ? currentPill.label : "No intervals yet"}
         />
         <StatTile
           loading={loading}
           label="Pending payouts"
-          value={data ? formatMoney(data.pending_payouts_total) : "—"}
+          value={data ? formatMoney(data.pending_payouts_total) : "-"}
           sub={
             data
               ? `${data.pending_payouts_count} ${data.pending_payouts_count === 1 ? "payment" : "payments"}`
@@ -169,7 +169,7 @@ export function OperatorDashboardPage() {
                     <div>
                       <dt className="text-[13px] text-muted">Pool price</dt>
                       <dd className="tabular font-semibold">
-                        {current.pool_price !== null ? formatPrice(current.pool_price) : "—"}
+                        {current.pool_price !== null ? formatPrice(current.pool_price) : "-"}
                       </dd>
                     </div>
                   </dl>

@@ -1,7 +1,4 @@
-"""Track A: Owner sites, devices, readings, dispatches, payments, and payout trace.
-
-See docs/functional-design.md for the exact endpoint list under /api/owner.
-"""
+"""Owner sites, devices, readings, dispatches, payments, and payout trace."""
 
 from datetime import date
 import re

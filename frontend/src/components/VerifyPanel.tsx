@@ -131,7 +131,7 @@ export function VerifyPanel({ device, canVerify, onDecided, stickyActions = fals
                     {entry.operator_name} · {formatDateTime(entry.verified_on)}
                   </span>
                 </div>
-                {entry.notes && <p>“{entry.notes}”</p>}
+                {entry.notes && <p>"{entry.notes}"</p>}
               </li>
             ))}
           </ul>

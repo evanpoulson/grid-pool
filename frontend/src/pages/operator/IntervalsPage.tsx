@@ -159,7 +159,7 @@ export function IntervalsPage() {
       header: "Pool price",
       mobile: "value",
       align: "right",
-      render: (r) => (r.pool_price !== null ? formatPrice(r.pool_price) : "—"),
+      render: (r) => (r.pool_price !== null ? formatPrice(r.pool_price) : "-"),
     },
     {
       key: "manage",

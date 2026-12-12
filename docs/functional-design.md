@@ -162,7 +162,7 @@ All 45 endpoints live under `/api`. Authenticated routes read an HTTP-only sessi
 | `DELETE` | `/api/me/phones/{phone_number}` | Any auth | Delete from `USER_PHONE` |
 | `POST` | `/api/me/deactivate` | Any auth | Transaction: deactivate `APP_USER` (and retire devices + close open `ENROLLMENT` rows for owners) |
 
-### Owner Routes (Track A)
+### Owner Routes
 
 | Method | Endpoint | SQL / DB Action |
 | :--- | :--- | :--- |
@@ -179,7 +179,7 @@ All 45 endpoints live under `/api`. Authenticated routes read an HTTP-only sessi
 | `GET` | `/api/owner/payments` | Owner's `PAYMENT` rows + totals from `OWNER_EARNINGS` |
 | `GET` | `/api/owner/payments/{payment_id}/trace` | Fetch payment + `DELIVERED_ENERGY` rows for `(Interval_ID, Portfolio_ID, Owner_ID)` |
 
-### Operator Verification Routes (Track A)
+### Operator Verification Routes
 
 | Method | Endpoint | Access | SQL / DB Action |
 | :--- | :--- | :--- | :--- |
@@ -187,7 +187,7 @@ All 45 endpoints live under `/api`. Authenticated routes read an HTTP-only sessi
 | `POST` | `/api/operator/verifications` | `full` | Insert `DEVICE_VERIFICATION` (`approved` or `rejected` + required `Notes` on reject) |
 | `GET` | `/api/operator/devices/{serial_number}/verifications` | Any operator | Full verification log for a device |
 
-### Operator Portfolio, Market, and Report Routes (Track B)
+### Operator Portfolio, Market, and Report Routes
 
 | Method | Endpoint | Access | SQL / DB Action |
 | :--- | :--- | :--- | :--- |

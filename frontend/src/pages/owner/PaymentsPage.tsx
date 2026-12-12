@@ -74,7 +74,7 @@ export function PaymentsPage() {
       header: "Paid on",
       mobile: "hide",
       render: (p) =>
-        p.paid_on ? <span className="whitespace-nowrap">{formatDate(p.paid_on)}</span> : <span className="text-muted">—</span>,
+        p.paid_on ? <span className="whitespace-nowrap">{formatDate(p.paid_on)}</span> : <span className="text-muted">-</span>,
     },
     {
       key: "trace",
@@ -118,7 +118,7 @@ export function PaymentsPage() {
         />
         <StatTile
           label="Payout method"
-          value={user?.payout_method ? PAYOUT_LABELS[user.payout_method] : "—"}
+          value={user?.payout_method ? PAYOUT_LABELS[user.payout_method] : "-"}
           sub={
             <Link to="/profile" className="-my-3 inline-flex min-h-11 items-center font-medium text-link hover:underline">
               Change
