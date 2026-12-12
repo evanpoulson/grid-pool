@@ -227,7 +227,7 @@ erDiagram
 In Report 1, `ENROLLED_IN` was an `N:1` relationship because we did not keep enrollment history. In Report 3 we added `End_date` so old enrollments are closed instead of overwritten. Once history is kept, a device can move between portfolios multiple times (including twice on the same day or back to a portfolio it used to be in). Modeling `ENROLLMENT` as a strong entity with `Enrollment_ID`, `Enrolled_at`, and `Ended_at`:
 
 - Fixes the duplicate key error that happens with `(Serial_number, Enroll_date)` if a device moves portfolios on the same day it was enrolled.
-- Uses `TIMESTAMPTZ` bounds so settlement matches `Enrolled_at <= Start_time` and `Ended_at IS NULL OR Ended_at > Start_time` cleanly without casting timestamps to dates.
+- Uses `TIMESTAMPTZ` bounds so settlement matches `Enrolled_at <= Reading_time` and `Ended_at IS NULL OR Ended_at > Reading_time` cleanly without casting timestamps to dates.
 - Still enforces one active portfolio at a time using a partial unique index on `ENROLLMENT (Serial_number) WHERE Ended_at IS NULL`.
 
 ### Other updated assumptions

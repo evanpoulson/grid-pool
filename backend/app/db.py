@@ -44,6 +44,11 @@ CONSTRAINT_MESSAGES = {
     "device_pkey": "A device with that serial number is already registered",
     "portfolio_portfolio_name_key": "A portfolio with that name already exists",
     "dispatch_interval_start_time_key": "An interval already starts at that time",
+    "one_open_enrollment": "This device is already enrolled in a portfolio. Move it instead",
+    "offers_pkey": "This portfolio already has an offer for that interval",
+    "dispatched_pkey": "Devices in this portfolio were already dispatched for that interval",
+    "reading_pkey": "A reading for that device and timestamp already exists",
+    "settlement_portfolio_id_interval_id_key": "That portfolio is already settled for this interval",
 }
 
 

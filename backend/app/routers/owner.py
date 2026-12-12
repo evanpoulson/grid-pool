@@ -327,6 +327,23 @@ def set_device_status(
                     status_code=status.HTTP_409_CONFLICT,
                     detail="This device is retired, so its status can't be changed",
                 )
+            if body.status == "online":
+                cur.execute(
+                    """
+                    SELECT result
+                    FROM device_verification
+                    WHERE serial_number = %s
+                    ORDER BY verified_on DESC, verification_id DESC
+                    LIMIT 1
+                    """,
+                    (serial,),
+                )
+                latest = cur.fetchone()
+                if not latest or latest["result"] != "approved":
+                    raise HTTPException(
+                        status_code=status.HTTP_409_CONFLICT,
+                        detail="This device has to be approved by an operator before it can go online",
+                    )
             cur.execute(
                 "UPDATE device SET status = %s WHERE serial_number = %s",
                 (body.status, serial),
