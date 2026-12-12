@@ -206,7 +206,7 @@ export function ReportsPage() {
       header: "Pool price",
       mobile: "meta",
       align: "right",
-      render: (r) => (r.pool_price !== null ? formatPrice(r.pool_price) : "—"),
+      render: (r) => (r.pool_price !== null ? formatPrice(r.pool_price) : "-"),
     },
     {
       key: "delivered",
@@ -250,7 +250,7 @@ export function ReportsPage() {
         <StatTile
           loading={loading}
           label="Online capacity"
-          value={capacity ? formatKw(capacity.total_capacity_kw) : "—"}
+          value={capacity ? formatKw(capacity.total_capacity_kw) : "-"}
           sub={
             capacity
               ? `${capacity.total_online_devices} online ${capacity.total_online_devices === 1 ? "device" : "devices"}`
@@ -260,20 +260,20 @@ export function ReportsPage() {
         <StatTile
           loading={loading}
           label="Delivered vs offered"
-          value={revenue ? formatKwh(revenue.totals.total_delivered_kwh) : "—"}
+          value={revenue ? formatKwh(revenue.totals.total_delivered_kwh) : "-"}
           sub={revenue ? `of ${formatKw(revenue.totals.total_offered_kw)} offered` : undefined}
         />
         <StatTile
           loading={loading}
           label="Total revenue"
-          value={revenue ? formatMoney(revenue.totals.total_revenue) : "—"}
+          value={revenue ? formatMoney(revenue.totals.total_revenue) : "-"}
           sub={revenue ? `Owners ${formatMoney(revenue.totals.paid_to_owners)}` : undefined}
         />
         <StatTile
           loading={loading}
           label="GridPool fee"
-          value={revenue ? formatMoney(revenue.totals.gridpool_fee) : "—"}
-          sub={revenue && revenue.totals.total_revenue > 0 ? `${feePct}% of revenue` : "—"}
+          value={revenue ? formatMoney(revenue.totals.gridpool_fee) : "-"}
+          sub={revenue && revenue.totals.total_revenue > 0 ? `${feePct}% of revenue` : "-"}
         />
       </div>
 

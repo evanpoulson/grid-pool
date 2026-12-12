@@ -324,7 +324,7 @@ export const verificationApi = {
     }),
 };
 
-// Track B: Operator accounts, portfolios, enrollments, intervals, payouts, and reports
+// Operator accounts, portfolios, enrollments, intervals, payouts, and reports
 
 export interface OperatorAccount {
   user_id: number;

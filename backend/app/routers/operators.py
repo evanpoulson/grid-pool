@@ -1,4 +1,4 @@
-"""Track B: Operator account management (list, create, update access_level)."""
+"""Operator account management (list, create, update access_level)."""
 
 from typing import Literal
 

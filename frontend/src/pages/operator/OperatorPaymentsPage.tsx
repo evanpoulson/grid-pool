@@ -130,7 +130,7 @@ export function OperatorPaymentsPage() {
       header: "Paid on",
       mobile: "hide",
       wideOnly: true,
-      render: (r) => (r.paid_on ? formatDate(r.paid_on) : "—"),
+      render: (r) => (r.paid_on ? formatDate(r.paid_on) : "-"),
     },
     {
       key: "action",
@@ -179,7 +179,7 @@ export function OperatorPaymentsPage() {
         <StatTile
           loading={loading}
           label="Pending"
-          value={summary ? formatMoney(summary.pending_total) : "—"}
+          value={summary ? formatMoney(summary.pending_total) : "-"}
           sub={
             summary
               ? `${summary.pending_count} ${summary.pending_count === 1 ? "payment" : "payments"}`
@@ -189,7 +189,7 @@ export function OperatorPaymentsPage() {
         <StatTile
           loading={loading}
           label="Paid this month"
-          value={summary ? formatMoney(summary.paid_this_month_total) : "—"}
+          value={summary ? formatMoney(summary.paid_this_month_total) : "-"}
           sub={
             summary
               ? `${summary.paid_this_month_count} ${summary.paid_this_month_count === 1 ? "payment" : "payments"}`
@@ -199,7 +199,7 @@ export function OperatorPaymentsPage() {
         <StatTile
           loading={loading}
           label="Failed"
-          value={summary ? summary.failed_count : "—"}
+          value={summary ? summary.failed_count : "-"}
           sub={summary ? formatMoney(summary.failed_total) : undefined}
         />
       </div>

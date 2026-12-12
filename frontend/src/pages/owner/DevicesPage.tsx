@@ -119,7 +119,7 @@ export function DevicesPage() {
       mobile: "hide",
       wideOnly: true,
       render: (d) =>
-        d.status === "retired" ? "—" : (d.portfolio_name ?? <span className="text-muted">Not enrolled</span>),
+        d.status === "retired" ? "-" : (d.portfolio_name ?? <span className="text-muted">Not enrolled</span>),
     },
     {
       key: "action",
@@ -127,7 +127,7 @@ export function DevicesPage() {
       mobile: "action",
       render: (d) =>
         d.status === "retired" ? (
-          <span className="hidden text-muted md:inline">—</span>
+          <span className="hidden text-muted md:inline">-</span>
         ) : (
           <Button
             variant="secondary"
@@ -168,7 +168,7 @@ export function DevicesPage() {
       {rejected.map((d) => (
         <Banner key={d.serial_number} tone="err">
           <span className="font-medium">{deviceName(d)} was rejected.</span>{" "}
-          {d.verification_notes ? `The operator said: “${d.verification_notes}”` : ""}
+          {d.verification_notes ? `The operator said: "${d.verification_notes}"` : ""}
         </Banner>
       ))}
       {error && <Banner tone="err">{error}</Banner>}

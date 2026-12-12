@@ -202,21 +202,21 @@ export function OwnerDashboardPage() {
             <div className="w-[80%] shrink-0 snap-start md:w-auto">
               <StatTile
                 label="Earned this month"
-                value={hasDevices ? formatMoney(earnedThisMonth) : "—"}
+                value={hasDevices ? formatMoney(earnedThisMonth) : "-"}
                 sub="Paid and pending"
               />
             </div>
             <div className="w-[80%] shrink-0 snap-start md:w-auto">
               <StatTile
                 label="Energy delivered"
-                value={hasDevices ? formatKwh(deliveredLast30) : "—"}
+                value={hasDevices ? formatKwh(deliveredLast30) : "-"}
                 sub="Last 30 days"
               />
             </div>
             <div className="w-[80%] shrink-0 snap-start md:w-auto">
               <StatTile
                 label="Devices"
-                value={hasDevices ? `${online} online` : "—"}
+                value={hasDevices ? `${online} online` : "-"}
                 sub={
                   hasDevices
                     ? waiting > 0

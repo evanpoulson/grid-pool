@@ -55,7 +55,7 @@ export function AuthLayout({ variant, children }: AuthLayoutProps) {
         {variant === "owner" ? (
           <div className="flex flex-col gap-8">
             <h2 className="text-5xl font-bold leading-[52px] tracking-[-0.02em]">
-              Your home’s energy,
+              Your home's energy,
               <br />
               pooled together.
             </h2>

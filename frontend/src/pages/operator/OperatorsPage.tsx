@@ -115,7 +115,7 @@ export function OperatorsPage() {
       key: "job_title",
       header: "Job title",
       mobile: "meta",
-      render: (op) => op.job_title ?? "—",
+      render: (op) => op.job_title ?? "-",
     },
     {
       key: "access",

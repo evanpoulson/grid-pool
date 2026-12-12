@@ -405,7 +405,7 @@ export function IntervalPanel({
                       <Pill tone={cmd.tone}>{cmd.label}</Pill>
                     </div>
                     <p className="text-[13px] text-muted">
-                      {d.owner_name} · {d.portfolio_name ?? "—"} ·{" "}
+                      {d.owner_name} · {d.portfolio_name ?? "-"} ·{" "}
                       <span className="font-mono">{d.serial_number}</span>
                     </p>
                   </div>

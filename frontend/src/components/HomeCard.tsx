@@ -62,7 +62,7 @@ export function HomeCard({ sites, siteId, onSiteChange, devices, activeDispatche
     detail = "An operator checks new devices against their nameplate before they can join a portfolio.";
   } else if (rejected && !anyActive) {
     headline = "A device needs attention";
-    detail = rejected.verification_notes ? `Operator note: “${rejected.verification_notes}”` : null;
+    detail = rejected.verification_notes ? `Operator note: "${rejected.verification_notes}"` : null;
   } else if (!anyActive) {
     headline = "Your devices are off";
     detail = "Switch them back on from Devices.";

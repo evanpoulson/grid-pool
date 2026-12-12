@@ -1,4 +1,4 @@
-"""Track B: Operator overview, fleet capacity, dispatch history, and revenue reports."""
+"""Operator overview, fleet capacity, dispatch history, and revenue reports."""
 
 from fastapi import APIRouter, Depends, Query
 import psycopg

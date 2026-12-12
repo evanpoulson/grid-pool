@@ -1,4 +1,4 @@
-"""Track B: Operator portfolio CRUD and device enrollments / moves."""
+"""Operator portfolio CRUD and device enrollments / moves."""
 
 from decimal import Decimal
 

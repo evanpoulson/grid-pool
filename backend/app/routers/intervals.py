@@ -1,4 +1,4 @@
-"""Track B: Dispatch intervals, offers, dispatch, telemetry simulator, settlement, and payouts."""
+"""Dispatch intervals, offers, dispatch, telemetry simulator, settlement, and payouts."""
 
 from datetime import datetime, timedelta
 from decimal import Decimal

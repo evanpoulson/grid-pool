@@ -1,16 +1,15 @@
 # GridPool UI design spec
 
-This is the handoff for building the GridPool frontend. It covers the look, the tokens, the components, every screen, and how each screen behaves on phones.
+UI design notes for the GridPool frontend. Covers the color tokens, shared components, screen layouts, and phone behavior.
 
-- **Mockups (clickable, light and dark):** https://claude.ai/artifact/YP8qZ64WgZ6brbg2H7zkYQ. Pages: Public, Owner, Operator, Explorations.
 - **Figma (tokens, components, desktop and mobile frames):** https://www.figma.com/design/KramYVulKIBqK0OEpbEPTA
-- **Where this file goes:** `docs/design.md`. This file wins when the mockups, Figma and this text disagree.
+- When Figma and this doc disagree, this doc matches what is built in `frontend/`.
 
 The stack is React 19, Vite, TS and Tailwind 4. There is no chart library and none is added. Charts are plain SVG.
 
 ---
 
-## 0. Rules for whoever builds this
+## 0. General rules
 
 1. **Follow the data model and don't invent fields.** Sites have no names, so show the street and city. There are no live power flows; show what DISPATCHED says (command and target) plus the latest READING. There are no payout dates or account numbers.
 2. **Apple-like and quiet.** That means flat surfaces, hairline borders and one accent colour. Don't use gradients, glows, glassmorphism, emoji, drop-shadow stacks or decorative blobs. Shadows are allowed only on overlays (menus, sheets, dialogs).
@@ -18,8 +17,6 @@ The stack is React 19, Vite, TS and Tailwind 4. There is no chart library and no
 4. **Light and dark.** Theme comes from a toggle and is saved in `localStorage` (`gp-theme` = `light` | `dark`). The first visit follows `prefers-color-scheme`.
 5. **Keep the existing routes and nav labels** from `App.tsx` and `Layout.tsx`. The only new owner route is `/owner/dispatches` (section 5.7).
 6. **Accessibility is AA.** Text contrast is at least 4.5:1. Every interactive target is at least 44×44. Focus rings are visible. Status is never shown by colour alone, so a pill always has a word.
-
-> **TL;DR:** Use real data only, keep it flat and calm with one green, build desktop first but make phones work, support light and dark, keep the current routes, and make it accessible.
 
 ---
 
@@ -60,8 +57,6 @@ The house scene has its own colours, used only inside that drawing (section 6):
 | `panel` | `#DCEBFB` | `#1E3A5F` |
 | `sun` / `sun-fill` | `#C25E00` / `#FDF0DC` | `#FF9F0A` / `#43290A` |
 | `device-off` | `#8E8E93` | `#8E8E93` |
-
-> **TL;DR:** It's a grey-white (or black) base with one green. Status colours come in bg/text/dot triples. Dark mode is real black with slightly lighter cards.
 
 ### 1.2 Type
 
@@ -162,8 +157,6 @@ To stop a flash of the wrong theme, add this inline script in `index.html` befor
 </script>
 ```
 
-> **TL;DR:** Paste this CSS. Classes like `bg-surface` and `text-muted` then just work, and adding `.dark` to `<html>` switches every colour at once.
-
 ---
 
 ## 2. Components
@@ -172,25 +165,23 @@ Put shared components in `src/components/ui/`. Each one uses only the tokens abo
 
 | Component | Spec | States |
 |---|---|---|
-| **Logo** | 28×28, radius 8, `accent` fill, white bolt (`on-accent`). The wordmark "GridPool" sits beside it in Heading 19/600. | — |
+| **Logo** | 28×28, radius 8, `accent` fill, white bolt (`on-accent`). The wordmark "GridPool" sits beside it in Heading 19/600. | - |
 | **Button** | 44px tall, 18px horizontal padding, radius 12, Button type, optional 18px icon with an 8px gap. | Variants: `primary` (accent fill, on-accent text), `secondary` (surface, 1px field-border), `danger` (err-bg fill, err-text), `quiet` (no fill, link text). Hover darkens 6% (use `color-mix`). Pressed is scale 0.98. Disabled is 40% opacity with `cursor-not-allowed`. Loading shows a 16px spinner and keeps the width. |
 | **Status pill** | Inline-flex, 4×10 padding, radius 999, Small 13/500, 6px dot then word. | Tones: ok, warn, err, info, neutral (mapping in section 3). |
 | **Text field** | Label (14/500) above a 44px input (radius 10, 1px field-border, field-bg, 16px text, 14px padding). Hint or error goes below in Small. | Default, focus (2px accent ring), error (2px err-text border plus message, `aria-invalid`, `aria-describedby`), disabled. |
 | **Select** | Same box as the text field with a chevron. Use a native `<select>`. | Same as text field. |
 | **Segmented control** | Track is `field`, radius 10, 4px padding. Options are 36px tall, radius 8, and never wrap (`white-space: nowrap`); the selected option has a `surface` fill. Use `role="radiogroup"`. | On phones the track scrolls sideways if it overflows. |
-| **Card** | `surface`, 1px `border`, radius 18, 24px padding (16 on phone), 16px gap. Optional header row: Heading title on the left, quiet action on the right. | — |
+| **Card** | `surface`, 1px `border`, radius 18, 24px padding (16 on phone), 16px gap. Optional header row: Heading title on the left, quiet action on the right. | - |
 | **Stat tile** | A card with a muted Small label, a Stat number and a muted Small sub-line. | Loading shows a skeleton bar. |
 | **Table** | Inside a card. Header row is Small muted. Rows have a 1px top border, 14px vertical padding and Body text. Numbers are right-aligned and tabular. Primary cell is two lines (Body strong name plus Small muted sub). | Hover row is `field` at 50%. Empty shows an empty-state row. Below `md` it becomes a **card list** (section 4.4). |
 | **Banner** | Radius 12, 12×16 padding, tone bg plus tone text, 18px icon. Use `role="status"`; errors use `role="alert"`. | Tones: info, warn, err, ok. |
 | **Nav item** | 44px, radius 10, 12px padding, 20px icon, Body. | Current: `accent-soft` fill, `link` text, weight 600, `aria-current="page"`. |
 | **Tab bar item** (phone) | 64 wide, 49 tall, 24px icon over a 10/500 label. | Current is the `accent` icon and label. Others are `muted`. |
 | **Sheet / drawer** | Phone: bottom sheet, radius 20 on top, drag handle, max 90vh. Desktop: right-side panel or dialog. | Focus trap; Esc closes. |
-| **Empty state** | Centred in a card: 40px muted icon, Body strong line, Small muted line, one button. | — |
-| **Skeleton** | `field` blocks, radius 8, with a 1.2s opacity pulse (off for reduced motion). | — |
+| **Empty state** | Centred in a card: 40px muted icon, Body strong line, Small muted line, one button. | - |
+| **Skeleton** | `field` blocks, radius 8, with a 1.2s opacity pulse (off for reduced motion). | - |
 | **House scene** | Section 6. | 12 cases. |
 | **Bar chart** | Plain SVG. Bars are `bar-dim`, and the latest or hovered bar is `accent`. Axis labels are Small muted. No gridlines except the baseline. | Every bar has a `<title>` tooltip. A `figcaption` describes the trend for screen readers. |
-
-> **TL;DR:** About 15 small components, all built from the tokens. Buttons, inputs and tabs are at least 44px. Tables turn into cards on phones.
 
 ---
 
@@ -218,8 +209,6 @@ On the Devices table, Status and Verification are two separate columns. The prio
 - Operator access: `full` → ok "Full access", `view_only` → neutral "View only".
 - Account: active → ok, deactivated → neutral.
 
-> **TL;DR:** One file decides which pill shows. A retired device beats a rejected one, which beats a pending one, which beats online or offline.
-
 ---
 
 ## 4. Layout and responsive behaviour
@@ -229,8 +218,8 @@ On the Devices table, Status and Verification are two separate columns. The prio
 | Name | Width | Shell | Content |
 |---|---|---|---|
 | phone | < 768 (`md`) | Top bar plus bottom tab bar | 1 column, tables become card lists, side panels become full pages or sheets |
-| tablet | 768–1023 | 72px icon-only sidebar rail | 1–2 columns, tables stay tables (scroll sideways if needed) |
-| desktop | 1024–1279 (`lg`) | Full 248px sidebar | Main column; side panels stack under their table |
+| tablet | 768-1023 | 72px icon-only sidebar rail | 1-2 columns, tables stay tables (scroll sideways if needed) |
+| desktop | 1024-1279 (`lg`) | Full 248px sidebar | Main column; side panels stack under their table |
 | wide | ≥ 1280 (`xl`) | Full sidebar | Side panels sit beside their table; the Overview right rail shows |
 
 The main content max width is 1200 at `xl` (Overview can go to 1320 because of the rail), centred in the space next to the sidebar. Page padding is 16 on phone, 24 on tablet and 40×36 on desktop.
@@ -245,7 +234,7 @@ The main content max width is 1200 at `xl` (Overview can go to 1320 because of t
 - Then a spacer.
 - Bottom of the sidebar: theme toggle ("Dark mode" / "Light mode" with a moon or sun icon), user block (36px initials circle in `accent-soft`, name, role line such as "Owner" or "Operator · view only") and "Sign out".
 
-**Tablet (768–1023):** The sidebar collapses to a 72-wide rail with icons only. Each item gets a tooltip and `aria-label`. The logo is on top and the toggle and avatar are at the bottom.
+**Tablet (768-1023):** The sidebar collapses to a 72-wide rail with icons only. Each item gets a tooltip and `aria-label`. The logo is on top and the toggle and avatar are at the bottom.
 
 **Phone (< 768):**
 
@@ -259,8 +248,6 @@ The main content max width is 1200 at `xl` (Overview can go to 1320 because of t
   - Both sheets also have the theme toggle, the user block and Sign out.
 - The content gets `padding-bottom: calc(49px + env(safe-area-inset-bottom) + 16px)` so the last item is never hidden.
 - Add `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
-
-> **TL;DR:** Wide screens get the full sidebar, tablets get an icon rail, and phones get a top bar plus an iPhone-style bottom tab bar with "More" for the rest.
 
 ### 4.3 Page header
 
@@ -302,13 +289,11 @@ On phones, tapping a row opens the panel as a **full page with a back button** (
 - Never rely on hover. Anything shown on hover (chart values, tooltips) is also reachable by tap or focus.
 - Leave 8px or more between adjacent tappable items.
 
-> **TL;DR:** On phones, tables turn into cards, detail panels turn into their own pages with a back button, forms get a sticky Save button at the bottom, and everything is big enough to tap.
-
 ---
 
 ## 5. Screens
 
-The mockups show each of these at 1440 in light and dark. "Phone" notes describe the < 768 layout.
+Layout notes below cover desktop (1440px) and phone (< 768px) in both light and dark mode.
 
 ### 5.1 Landing `/`
 
@@ -363,7 +348,7 @@ The submit button is "Create account". This creates USER + OWNER + SITE + OWNS i
   - **Devices:** a compact list with priority pills. "See all" goes to Devices.
   - **Pending payments:** count, total and a link.
 - **Below `xl`:** the rail cards drop under the main column in a 2-column grid at `lg`, and 1 column on phone.
-- **Empty (no devices or all retired):** the scene shows the empty case, the hero shows "Add your first device" (primary), and the stats show "—" with muted subs.
+- **Empty (no devices or all retired):** the scene shows the empty case, the hero shows "Add your first device" (primary), and the stats show "-" with muted subs.
 - **Phone:**
   - The hero becomes vertical (scene on top at full width with a 16:7 aspect, readout below).
   - The stats become a horizontal scroll-snap row of 3 tiles (each 80% of the width), so they don't add 3 rows of height.
@@ -393,7 +378,7 @@ The submit button is "Create account". This creates USER + OWNER + SITE + OWNS i
   - Site (street);
   - Status (Online/Offline pill);
   - Verification (Approved/Pending/Rejected pill);
-  - Portfolio (name or "Not enrolled" or "—");
+  - Portfolio (name or "Not enrolled" or "-");
   - Action ("Turn on" / "Turn off", disabled unless approved).
   - Phone roles: Device = title, Status = status (priority pill), Type and Site = meta, Action = action.
 - **Device detail panel** (row click):
@@ -492,7 +477,7 @@ Nav order: Overview, Sites, Devices, **Dispatches**, Payments, Profile.
 
 ### 5.14 Operator Intervals `/operator/intervals`
 
-- **Table:** Interval #, Time (start–end), Status pill, Offers count, Pool price.
+- **Table:** Interval #, Time (start-end), Status pill, Offers count, Pool price.
 - **Interval panel:**
   - the status stepper upcoming → active → cleared → settled, with the current step in `accent`;
   - an offers table (Portfolio, Offered kW, Offer price, Dispatched yes/no, Dispatch);
@@ -501,7 +486,7 @@ Nav order: Overview, Sites, Devices, **Dispatches**, Payments, Profile.
 - **"New interval":** start time, with the end fixed at +1 h.
 - **Phone:** cards, and the panel opens as a full page. The stepper becomes a vertical list.
 
-### 5.15 Operator Payouts `/operator/payouts`
+### 5.15 Operator Payouts `/operator/payments`
 
 - **Header action:** "Pay all pending · $184.20" (primary, confirm first).
 - **Stat tiles:** Pending, Paid this month, Failed.
@@ -519,19 +504,17 @@ Nav order: Overview, Sites, Devices, **Dispatches**, Payments, Profile.
 - "Export CSV" (secondary).
 - **Phone:** the charts go full width and the table becomes cards.
 
-### 5.17 Operator accounts `/operator/operators`
+### 5.17 Operator accounts `/operator/users`
 
 - **Table:** Name, Job title, Access pill, Account pill.
 - **"Add operator" card (full access only):** first name, last name, work email, temporary password, job title (optional), and an Access segmented control (View only / Full).
 - **Phone:** cards, and the form opens as a full page.
 
-> **TL;DR:** There are 18 screens. Each one is header + stats + table/cards + optional detail panel, using the same parts. On phones every one collapses the same way.
-
 ---
 
 ## 6. House scene ("Your home")
 
-An inline SVG (viewBox `0 0 560 260`), drawn as a React component `<HomeScene devices={…} dispatch={…} />`. The full SVG source is in the mockup files (`Owner-Dashboard-Hero-Rail.dc.html`). Port it into JSX and swap the `{{holes}}` for props and CSS variables.
+An inline SVG (viewBox `0 0 560 260`), drawn as `<HomeScene />` in `frontend/src/components/HomeScene.tsx` using CSS variables for light and dark themes.
 
 ### 6.1 What's always drawn
 
@@ -564,7 +547,7 @@ An inline SVG (viewBox `0 0 560 260`), drawn as a React component `<HomeScene de
 
 ### 6.4 The 12 cases to test
 
-The preview is in `home-scene-device-cases.png` and on the Explorations page of the mockups.
+All 12 device/dispatch combinations handled by `<HomeScene />`:
 
 | # | Case | Expected result |
 |---|---|---|
@@ -583,8 +566,6 @@ The preview is in `home-scene-device-cases.png` and on the Explorations page of 
 
 **Phone:** the SVG scales with `width: 100%; height: auto`. Below 400px, hide the cloud and the far-left tree so the devices stay large enough to read.
 
-> **TL;DR:** The drawing shows only what the site really has. Green means working and grey means not. Moving lines go only from a device to the pole, and only while it's actually being dispatched.
-
 ---
 
 ## 7. Copy and formats
@@ -595,7 +576,7 @@ The preview is in `home-scene-device-cases.png` and on the Explorations page of 
 - **Dates:** `Dec 9, 7:10 PM`. Intervals: `Dec 9, 5:00 to 6:00 PM`. Use the user's local time zone.
 - **Sites:** always `street, city`, never a made-up name.
 - **Errors** say what happened and what to do, e.g. "This site has a device on it, so it can't be removed."
-- An empty value is "—" in tables.
+- An empty value is "-" in tables.
 
 ## 8. Data mapping cheat sheet
 
@@ -610,7 +591,7 @@ The preview is in `home-scene-device-cases.png` and on the Explorations page of 
 | Payout method | `OWNER.Payout_method` ∈ direct_deposit, e_transfer, cheque |
 | Operator permissions | `OPERATOR.Access` ∈ view_only, full. view_only hides every write action |
 
-## 9. Build order (matches Track A)
+## 9. Build order
 
 1. Tokens + `index.css` + theme toggle.
 2. Shell (sidebar, rail, top bar, tab bar, More sheet).
@@ -618,8 +599,7 @@ The preview is in `home-scene-device-cases.png` and on the Explorations page of 
 4. Owner sign in, operator sign in, signup.
 5. Sites, then Devices + Register + detail, then Verify, then Dispatches, then Payments, then Overview.
 6. House scene + its 12 cases.
-7. Operator screens (Track B).
+7. Operator screens.
 
-Check each screen at **1440, 1024, 768 and 390** wide, in light and dark, before its PR.
+Every screen is checked at 1440, 1024, 768, and 390px wide in both light and dark mode.
 
-> **TL;DR:** Build the foundation first (tokens, shell, components), then go screen by screen in the same order as the Track A steps, checking 4 widths and both themes each time.
