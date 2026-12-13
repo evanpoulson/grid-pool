@@ -8,25 +8,44 @@ This manual explains how to start GridPool locally, sign in as an Owner or Opera
 ## 1. Setup and Running Locally
 
 ### Prerequisites
-- Docker (OrbStack or Docker Desktop)
+- Docker (OrbStack or Docker Desktop on macOS; Docker Desktop with WSL 2 on Windows)
 - Python 3.12+
 - Node.js 20+ and npm
 
 ### Start the Database
-From the repository root:
+From the repository root.
+
+macOS / Linux:
 
 ```bash
 cp .env.example .env
 docker compose up -d
 ```
 
+Windows (PowerShell):
+
+```powershell
+copy .env.example .env
+docker compose up -d
+```
+
 PostgreSQL 16 starts on port `5432` and automatically loads `db/schema.sql` and `db/seed.sql` on first boot. To wipe all data and reset back to the seeded state at any time:
+
+macOS / Linux:
 
 ```bash
 docker compose down -v && docker compose up -d
 ```
 
+Windows (PowerShell 5.1 doesn't support `&&`, so use `;`):
+
+```powershell
+docker compose down -v; docker compose up -d
+```
+
 ### Start the Backend (FastAPI)
+
+macOS / Linux:
 
 ```bash
 cd backend
@@ -34,6 +53,15 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
+```
+
+Windows (PowerShell). Use `py` because plain `python` may point at an older install:
+
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
 - Health check: `http://localhost:8000/api/health`
@@ -46,6 +74,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+Windows: the same commands work in PowerShell. If PowerShell says running scripts is disabled, use `npm.cmd install` and `npm.cmd run dev`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 Open `http://localhost:5173`. Vite proxies all `/api` requests to `http://localhost:8000`.
 
