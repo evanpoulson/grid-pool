@@ -10,6 +10,8 @@ Per the CPSC 471 Group Project Specification (Section 3), the demonstration is a
 docker compose down -v && docker compose up -d
 ```
 
+On Windows (PowerShell): `docker compose down -v; docker compose up -d`
+
 2. Start the backend and frontend:
 
 ```bash
@@ -18,6 +20,16 @@ cd backend && source .venv/bin/activate && uvicorn app.main:app --reload --port 
 
 # Terminal 2
 cd frontend && npm run dev
+```
+
+On Windows (PowerShell):
+
+```powershell
+# Terminal 1
+cd backend; .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
+
+# Terminal 2 (use npm.cmd if PowerShell blocks npm)
+cd frontend; npm run dev
 ```
 
 3. Open `http://localhost:5173` in Chrome (1440px wide) and keep a second incognito window ready so one window can stay logged in as an Owner while the other stays logged in as an Operator. Also keep `db/schema.sql` open in your editor so you can show the stored procedures (`prepare_offer`, `dispatch_portfolio`, `settle_interval`) directly when asked.

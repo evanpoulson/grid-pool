@@ -15,10 +15,19 @@ GridPool is a mobile-friendly web app backed by PostgreSQL 16 for running a virt
 
 ### 1. Start PostgreSQL 16
 
-Make sure OrbStack or Docker Desktop is running, then from the repo root:
+Make sure Docker is running (OrbStack or Docker Desktop on macOS; Docker Desktop with WSL 2 on Windows), then from the repo root:
+
+macOS / Linux:
 
 ```bash
 cp .env.example .env
+docker compose up -d
+```
+
+Windows (PowerShell):
+
+```powershell
+copy .env.example .env
 docker compose up -d
 ```
 
@@ -26,11 +35,21 @@ On first boot, Docker automatically runs `db/schema.sql` and `db/seed.sql`.
 
 To wipe and re-seed the database from scratch at any time:
 
+macOS / Linux:
+
 ```bash
 docker compose down -v && docker compose up -d
 ```
 
+Windows (PowerShell 5.1 doesn't support `&&`, so use `;`):
+
+```powershell
+docker compose down -v; docker compose up -d
+```
+
 ### 2. Run the FastAPI backend
+
+macOS / Linux:
 
 ```bash
 cd backend
@@ -38,6 +57,15 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
+```
+
+Windows (PowerShell). Use `py` because plain `python` may point at an older install:
+
+```powershell
+cd backend
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
 Swagger docs: `http://localhost:8000/docs`
@@ -52,6 +80,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+Windows: the same commands work in PowerShell. If PowerShell says running scripts is disabled, use `npm.cmd install` and `npm.cmd run dev`, or allow local scripts once with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 App runs at `http://localhost:5173` (Vite proxies `/api` to `http://localhost:8000`).
 
