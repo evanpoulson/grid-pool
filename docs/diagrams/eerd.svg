@@ -1,366 +1,383 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1120" width="1720" height="1120">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1860 1180" width="1860" height="1180">
 <defs>
   <style>
-    .bg { fill: #ffffff; }
-    .entity { fill: #f8fafc; stroke: #1e293b; stroke-width: 1.8; }
-    .entity-new { fill: #ecfdf5; stroke: #047857; stroke-width: 2.0; }
-    .diamond { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.6; }
-    .diamond-new { fill: #ecfdf5; stroke: #047857; stroke-width: 1.8; }
-    .attr { fill: #ffffff; stroke: #64748b; stroke-width: 1.2; }
-    .attr-derived { fill: #ffffff; stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 5,3; }
-    .circle { fill: #f1f5f9; stroke: #1e293b; stroke-width: 1.6; }
-    .line { stroke: #334155; stroke-width: 1.4; fill: none; }
-    .line-attr { stroke: #94a3b8; stroke-width: 1.1; fill: none; }
-    .t-ent { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
-    .t-rel { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; dominant-baseline: middle; }
-    .t-rel-new { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #065f46; text-anchor: middle; dominant-baseline: middle; }
-    .t-attr { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #1e293b; text-anchor: middle; dominant-baseline: middle; }
-    .t-pk { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; text-decoration: underline; }
-    .t-card { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #0f172a; text-anchor: middle; dominant-baseline: middle; }
-    .t-note { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 11px; fill: #475569; }
-    .t-title { font-family: -apple-system, Inter, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .eerd-bg { fill: #ffffff; }
+    .eerd-ent { fill: #fce8e6; stroke: #b85c57; stroke-width: 1.6; }
+    .eerd-ent-new { fill: #e6f4ea; stroke: #1e7e34; stroke-width: 2.0; }
+    .eerd-rel { fill: #e8f0fe; stroke: #3b69b8; stroke-width: 1.5; }
+    .eerd-rel-new { fill: #e6f4ea; stroke: #1e7e34; stroke-width: 1.8; }
+    .eerd-attr { fill: #ffffff; stroke: #6b7280; stroke-width: 1.15; }
+    .eerd-attr-der { fill: #ffffff; stroke: #6b7280; stroke-width: 1.15; stroke-dasharray: 5,3; }
+    .eerd-circ { fill: #f9fafb; stroke: #374151; stroke-width: 1.5; }
+    .eerd-line { stroke: #4b5563; stroke-width: 1.35; fill: none; }
+    .eerd-aline { stroke: #9ca3af; stroke-width: 1.05; fill: none; }
+    .eerd-t-ent { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #111827; text-anchor: middle; dominant-baseline: middle; }
+    .eerd-t-rel { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #1e3a8a; text-anchor: middle; dominant-baseline: middle; }
+    .eerd-t-rel-new { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #14532d; text-anchor: middle; dominant-baseline: middle; }
+    .eerd-t-attr { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 11px; fill: #111827; text-anchor: middle; dominant-baseline: middle; }
+    .eerd-t-pk { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #111827; text-anchor: middle; dominant-baseline: middle; text-decoration: underline; }
+    .eerd-t-card { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #111827; text-anchor: middle; dominant-baseline: middle; }
+    .eerd-t-note { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #374151; text-anchor: start; }
+    .eerd-t-title { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #111827; text-anchor: start; }
+    .eerd-t-sub { font-family: Calibri, Helvetica, Arial, sans-serif; font-size: 12px; fill: #4b5563; text-anchor: start; }
   </style>
 </defs>
-<rect class="bg" width="1720" height="1120"/>
-<text x="32" y="34" class="t-title">GridPool: Updated Extended Entity-Relationship Diagram (EERD)</text>
-<text x="32" y="54" class="t-note">Chen / Elmasri-Navathe notation. Green border = added or updated since Progress Report 1.</text>
-<line class="line" x1="557.7" y1="214.0" x2="557.7" y2="282.0"/>
-<line class="line" x1="562.3" y1="214.0" x2="562.3" y2="282.0"/>
-<polyline class="line" points="542,300 210,300 210,371"/>
-<line class="line" x1="560" y1="318" x2="560" y2="371"/>
-<line class="line" x1="587.7" y1="669.0" x2="587.7" y2="772.0"/>
-<line class="line" x1="592.3" y1="669.0" x2="592.3" y2="772.0"/>
-<polyline class="line" points="572,790 360,790 360,911"/>
-<line class="line" x1="590" y1="808" x2="590" y2="911"/>
-<polyline class="line" points="608,790 820,790 820,911"/>
-<line class="line" x1="207.7" y1="169.0" x2="207.7" y2="243.0"/>
-<line class="line" x1="212.3" y1="169.0" x2="212.3" y2="243.0"/>
-<line class="line" x1="210" y1="287" x2="210" y2="371"/>
-<polyline class="line" points="268,148 308,148 308,108 704,108"/>
-<polyline class="line" points="272,152 312,152 312,112 708,112"/>
-<polyline class="line" points="814,110 1213,110 1213,150"/>
-<polyline class="line" points="1243,167 1243,243 1058,243"/>
-<polyline class="line" points="1247,171 1247,247 1062,247"/>
-<line class="line" x1="1010" y1="267" x2="1010" y2="371"/>
-<polyline class="line" points="1313,167 1313,243 1426,243"/>
-<polyline class="line" points="1317,171 1317,247 1430,247"/>
-<line class="line" x1="1490" y1="267" x2="1490" y2="371"/>
-<line class="line" x1="622" y1="390" x2="733" y2="390"/>
-<line class="line" x1="837.0" y1="392.3" x2="947.0" y2="392.3"/>
-<line class="line" x1="837.0" y1="387.7" x2="947.0" y2="387.7"/>
-<line class="line" x1="1073" y1="390" x2="1200" y2="390"/>
-<line class="line" x1="1300" y1="390" x2="1428" y2="390"/>
-<line class="line" x1="207.7" y1="409.0" x2="207.7" y2="498.0"/>
-<line class="line" x1="212.3" y1="409.0" x2="212.3" y2="498.0"/>
-<line class="line" x1="207.7" y1="542.0" x2="207.7" y2="631.0"/>
-<line class="line" x1="212.3" y1="542.0" x2="212.3" y2="631.0"/>
-<line class="line" x1="266" y1="650" x2="340" y2="650"/>
-<line class="line" x1="460.0" y1="652.3" x2="528.0" y2="652.3"/>
-<line class="line" x1="460.0" y1="647.7" x2="528.0" y2="647.7"/>
-<line class="line" x1="560" y1="409" x2="560" y2="493"/>
-<line class="line" x1="622.0" y1="517.3" x2="687.0" y2="517.3"/>
-<line class="line" x1="622.0" y1="512.7" x2="687.0" y2="512.7"/>
-<line class="line" x1="767.7" y1="534.0" x2="767.7" y2="565.0"/>
-<line class="line" x1="772.3" y1="534.0" x2="772.3" y2="565.0"/>
-<polyline class="line" points="718,585 620,585 620,631"/>
-<line class="line" x1="652" y1="650" x2="749" y2="650"/>
-<line class="line" x1="861.0" y1="652.3" x2="944.0" y2="652.3"/>
-<line class="line" x1="861.0" y1="647.7" x2="944.0" y2="647.7"/>
-<line class="line" x1="1010" y1="409" x2="1010" y2="498"/>
-<line class="line" x1="1007.7" y1="542.0" x2="1007.7" y2="631.0"/>
-<line class="line" x1="1012.3" y1="542.0" x2="1012.3" y2="631.0"/>
-<polyline class="line" points="652,668 652,720 1250,720 1250,582"/>
-<polyline class="line" points="1306,560 1440,560 1440,409"/>
-<polyline class="line" points="620,669 620,745 1050,745 1050,790 1114,790"/>
-<line class="line" x1="1226.0" y1="792.3" x2="1424.0" y2="792.3"/>
-<line class="line" x1="1226.0" y1="787.7" x2="1424.0" y2="787.7"/>
-<line class="line" x1="1490" y1="409" x2="1490" y2="598"/>
-<line class="line" x1="1487.7" y1="642.0" x2="1487.7" y2="769.0"/>
-<line class="line" x1="1492.3" y1="642.0" x2="1492.3" y2="769.0"/>
-<line class="line-attr" x1="150" y1="142" x2="82" y2="100"/>
-<line class="line-attr" x1="150" y1="150" x2="76" y2="142"/>
-<line class="line-attr" x1="150" y1="158" x2="82" y2="182"/>
-<line class="line-attr" x1="210" y1="131" x2="210" y2="86"/>
-<line class="line-attr" x1="485" y1="185" x2="395" y2="155"/>
-<line class="line-attr" x1="485" y1="200" x2="395" y2="195"/>
-<line class="line-attr" x1="485" y1="210" x2="400" y2="235"/>
-<line class="line-attr" x1="635" y1="185" x2="735" y2="160"/>
-<line class="line-attr" x1="635" y1="200" x2="735" y2="200"/>
-<line class="line-attr" x1="635" y1="210" x2="745" y2="240"/>
-<line class="line-attr" x1="152" y1="384" x2="76" y2="360"/>
-<line class="line-attr" x1="152" y1="398" x2="76" y2="408"/>
-<line class="line-attr" x1="515" y1="371" x2="445" y2="340"/>
-<line class="line-attr" x1="605" y1="371" x2="668" y2="340"/>
-<line class="line-attr" x1="154" y1="642" x2="76" y2="610"/>
-<line class="line-attr" x1="154" y1="656" x2="76" y2="655"/>
-<line class="line-attr" x1="210" y1="669" x2="132" y2="718"/>
-<line class="line-attr" x1="548" y1="631" x2="442" y2="562"/>
-<line class="line-attr" x1="535" y1="669" x2="435" y2="708"/>
-<line class="line-attr" x1="555" y1="669" x2="455" y2="748"/>
-<line class="line-attr" x1="575" y1="631" x2="560" y2="588"/>
-<line class="line-attr" x1="572" y1="669" x2="530" y2="730"/>
-<line class="line-attr" x1="605" y1="669" x2="692" y2="696"/>
-<line class="line-attr" x1="770" y1="496" x2="740" y2="450"/>
-<line class="line-attr" x1="835" y1="496" x2="868" y2="455"/>
-<line class="line-attr" x1="853" y1="515" x2="905" y2="492"/>
-<line class="line-attr" x1="853" y1="524" x2="905" y2="530"/>
-<line class="line-attr" x1="960" y1="371" x2="888" y2="326"/>
-<line class="line-attr" x1="990" y1="371" x2="932" y2="294"/>
-<line class="line-attr" x1="1055" y1="371" x2="1085" y2="322"/>
-<line class="line-attr" x1="1055" y1="409" x2="1125" y2="444"/>
-<line class="line-attr" x1="1076" y1="638" x2="1164" y2="616"/>
-<line class="line-attr" x1="1076" y1="650" x2="1168" y2="650"/>
-<line class="line-attr" x1="1076" y1="662" x2="1164" y2="684"/>
-<line class="line-attr" x1="970" y1="669" x2="912" y2="694"/>
-<line class="line-attr" x1="1230" y1="368" x2="1210" y2="322"/>
-<line class="line-attr" x1="1275" y1="368" x2="1308" y2="322"/>
-<line class="line-attr" x1="1222" y1="544" x2="1170" y2="498"/>
-<line class="line-attr" x1="1280" y1="544" x2="1320" y2="498"/>
-<line class="line-attr" x1="1552" y1="378" x2="1638" y2="322"/>
-<line class="line-attr" x1="1552" y1="386" x2="1646" y2="362"/>
-<line class="line-attr" x1="1552" y1="395" x2="1642" y2="400"/>
-<line class="line-attr" x1="1552" y1="404" x2="1642" y2="438"/>
-<line class="line-attr" x1="1522" y1="409" x2="1612" y2="476"/>
-<line class="line-attr" x1="1280" y1="131" x2="1305" y2="84"/>
-<line class="line-attr" x1="1347" y1="144" x2="1442" y2="124"/>
-<line class="line-attr" x1="1347" y1="158" x2="1442" y2="166"/>
-<line class="line-attr" x1="1556" y1="780" x2="1638" y2="748"/>
-<line class="line-attr" x1="1556" y1="792" x2="1638" y2="792"/>
-<line class="line-attr" x1="1556" y1="804" x2="1638" y2="836"/>
-<line class="line-attr" x1="325" y1="949" x2="265" y2="1005"/>
-<line class="line-attr" x1="395" y1="949" x2="405" y2="1005"/>
-<line class="line-attr" x1="555" y1="949" x2="535" y2="1005"/>
-<line class="line-attr" x1="625" y1="949" x2="655" y2="1005"/>
-<line class="line-attr" x1="785" y1="949" x2="785" y2="1005"/>
-<line class="line-attr" x1="860" y1="949" x2="920" y2="1005"/>
-<rect class="entity" x="150.0" y="131.0" width="120" height="38" rx="3"/>
-<text class="t-ent" x="210" y="150">PAYMENT</text>
-<rect class="entity-new" x="485.0" y="176.0" width="150" height="38" rx="3"/>
-<text class="t-ent" x="560" y="195">USER (APP_USER)</text>
-<rect class="entity" x="1213.0" y="131.0" width="134" height="38" rx="3"/>
-<text class="t-ent" x="1280" y="150">SETTLEMENT</text>
-<rect class="entity" x="152.0" y="371.0" width="116" height="38" rx="3"/>
-<text class="t-ent" x="210" y="390">OWNER</text>
-<rect class="entity" x="498.0" y="371.0" width="124" height="38" rx="3"/>
-<text class="t-ent" x="560" y="390">OPERATOR</text>
-<rect class="entity" x="947.0" y="371.0" width="126" height="38" rx="3"/>
-<text class="t-ent" x="1010" y="390">PORTFOLIO</text>
-<rect class="entity" x="1428.0" y="371.0" width="124" height="38" rx="3"/>
-<text class="t-ent" x="1490" y="390">INTERVAL</text>
-<rect class="entity" x="154.0" y="631.0" width="112" height="38" rx="3"/>
-<text class="t-ent" x="210" y="650">SITE</text>
-<rect class="entity" x="528.0" y="631.0" width="124" height="38" rx="3"/>
-<text class="t-ent" x="590" y="650">DEVICE</text>
-<rect class="entity-new" x="687.0" y="496.0" width="166" height="38" rx="3"/>
-<text class="t-ent" x="770" y="515">DEVICE_VERIFICATION</text>
-<rect class="entity-new" x="944.0" y="631.0" width="132" height="38" rx="3"/>
-<text class="t-ent" x="1010" y="650">ENROLLMENT</text>
-<rect class="entity" x="1424.0" y="769.0" width="132" height="42" rx="3"/>
-<rect class="entity" x="1428.0" y="773.0" width="124" height="34" rx="2"/>
-<text class="t-ent" x="1490" y="790">READING</text>
-<rect class="entity" x="299.0" y="911.0" width="122" height="38" rx="3"/>
-<text class="t-ent" x="360" y="930">BATTERY</text>
-<rect class="entity" x="523.0" y="911.0" width="134" height="38" rx="3"/>
-<text class="t-ent" x="590" y="930">SOLAR_ARRAY</text>
-<rect class="entity" x="754.0" y="911.0" width="132" height="38" rx="3"/>
-<text class="t-ent" x="820" y="930">EV_CHARGER</text>
-<circle class="circle" cx="560" cy="300" r="18"/>
-<text class="t-ent" x="560" y="300">d</text>
-<text class="t-note" x="280" y="292">Disjoint, Total specialization</text>
-<circle class="circle" cx="590" cy="790" r="18"/>
-<text class="t-ent" x="590" y="790">d</text>
-<text class="t-note" x="625" y="782">Disjoint, Total specialization</text>
-<polygon class="diamond" points="210,243 260,265 210,287 160,265"/>
-<text class="t-rel" x="210" y="265">PAID_TO</text>
-<text class="t-card" x="224.0" y="206.0">N</text>
-<text class="t-card" x="224.0" y="329.0">1</text>
-<polygon class="diamond" points="760,88 814,110 760,132 706,110"/>
-<text class="t-rel" x="760" y="110">INCLUDES</text>
-<text class="t-card" x="332" y="98">N</text>
-<text class="t-card" x="1175" y="96">1</text>
-<polygon class="diamond" points="1010,223 1060,245 1010,267 960,245"/>
-<text class="t-rel" x="1010" y="245">SETTLES</text>
-<text class="t-card" x="1222" y="232">N</text>
-<text class="t-card" x="1024.0" y="319.0">1</text>
-<polygon class="diamond" points="1490,223 1552,245 1490,267 1428,245"/>
-<text class="t-rel" x="1490" y="245">FOR_INTERVAL</text>
-<text class="t-card" x="1340" y="232">N</text>
-<text class="t-card" x="1504.0" y="319.0">1</text>
-<polygon class="diamond" points="785,368 837,390 785,412 733,390"/>
-<text class="t-rel" x="785" y="390">MANAGES</text>
-<text class="t-card" x="677.5" y="378.0">1</text>
-<text class="t-card" x="892.0" y="378.0">N</text>
-<polygon class="diamond" points="1250,368 1300,390 1250,412 1200,390"/>
-<text class="t-rel" x="1250" y="390">OFFERS</text>
-<text class="t-card" x="1136.5" y="378.0">M</text>
-<text class="t-card" x="1364.0" y="378.0">N</text>
-<polygon class="diamond" points="210,498 258,520 210,542 162,520"/>
-<text class="t-rel" x="210" y="520">OWNS</text>
-<text class="t-card" x="224.0" y="453.5">1</text>
-<text class="t-card" x="224.0" y="586.5">N</text>
-<polygon class="diamond" points="400,628 460,650 400,672 340,650"/>
-<text class="t-rel" x="400" y="650">INSTALLED_AT</text>
-<text class="t-card" x="303.0" y="638.0">1</text>
-<text class="t-card" x="494.0" y="638.0">N</text>
-<polygon class="diamond-new" points="560,493 622,515 560,537 498,515"/>
-<text class="t-rel-new" x="560" y="515">PERFORMED_BY</text>
-<text class="t-card" x="546.0" y="451.0">1</text>
-<text class="t-card" x="654.5" y="503.0">N</text>
-<polygon class="diamond-new" points="770,565 822,585 770,605 718,585"/>
-<text class="t-rel-new" x="770" y="585">HAS_VERIF</text>
-<text class="t-card" x="784.0" y="549.5">N</text>
-<text class="t-card" x="636" y="574">1</text>
-<polygon class="diamond-new" points="805,628 861,650 805,672 749,650"/>
-<text class="t-rel-new" x="805" y="650">HAS_ENROLL</text>
-<text class="t-card" x="700.5" y="638.0">1</text>
-<text class="t-card" x="902.5" y="638.0">N</text>
-<polygon class="diamond-new" points="1010,498 1072,520 1010,542 948,520"/>
-<text class="t-rel-new" x="1010" y="520">IN_PORTFOLIO</text>
-<text class="t-card" x="1024.0" y="453.5">1</text>
-<text class="t-card" x="1024.0" y="586.5">N</text>
-<polygon class="diamond" points="1250,538 1306,560 1250,582 1194,560"/>
-<text class="t-rel" x="1250" y="560">DISPATCHED</text>
-<text class="t-card" x="1195" y="708">M</text>
-<text class="t-card" x="1422" y="546">N</text>
-<polygon class="diamond" points="1170,766 1226,790 1170,814 1114,790"/>
-<polygon class="diamond" points="1170,770 1220,790 1170,810 1120,790"/>
-<text class="t-rel" x="1170" y="790">RECORDS</text>
-<text class="t-card" x="1080" y="778">1</text>
-<text class="t-card" x="1325.0" y="778.0">N</text>
-<polygon class="diamond" points="1490,598 1538,620 1490,642 1442,620"/>
-<text class="t-rel" x="1490" y="620">DURING</text>
-<text class="t-card" x="1504.0" y="503.5">1</text>
-<text class="t-card" x="1504.0" y="705.5">N</text>
-<ellipse class="attr" cx="82" cy="100" rx="48" ry="14"/>
-<text class="t-pk" x="82" y="100">Payment_ID</text>
-<ellipse class="attr" cx="76" cy="142" rx="38" ry="14"/>
-<text class="t-attr" x="76" y="142">Amount</text>
-<ellipse class="attr" cx="82" cy="182" rx="38" ry="14"/>
-<text class="t-attr" x="82" y="182">Paid_on</text>
-<ellipse class="attr" cx="210" cy="86" rx="36" ry="14"/>
-<text class="t-attr" x="210" y="86">Status</text>
-<ellipse class="attr" cx="395" cy="155" rx="40" ry="14"/>
-<text class="t-pk" x="395" y="155">User_ID</text>
-<ellipse class="attr" cx="395" cy="195" rx="46" ry="14"/>
-<text class="t-attr" x="395" y="195">Email (UK)</text>
-<ellipse class="attr" cx="400" cy="235" rx="56" ry="14"/>
-<text class="t-attr" x="400" y="235">Password_hash</text>
-<ellipse class="attr" cx="735" cy="160" rx="56" ry="14"/>
-<text class="t-attr" x="735" y="160">Account_status</text>
-<ellipse class="attr" cx="735" cy="200" rx="58" ry="14"/>
-<ellipse class="attr" cx="735" cy="200" rx="54.5" ry="11"/>
-<text class="t-attr" x="735" y="200">Phone_number</text>
-<ellipse class="attr" cx="745" cy="240" rx="66" ry="14"/>
-<text class="t-attr" x="745" y="240">Name (First, Last)</text>
-<ellipse class="attr" cx="76" cy="360" rx="42" ry="14"/>
-<text class="t-attr" x="76" y="360">Join_date</text>
-<ellipse class="attr" cx="76" cy="408" rx="56" ry="14"/>
-<text class="t-attr" x="76" y="408">Payout_method</text>
-<ellipse class="attr" cx="445" cy="340" rx="48" ry="14"/>
-<text class="t-attr" x="445" y="340">Access_level</text>
-<ellipse class="attr" cx="668" cy="340" rx="42" ry="14"/>
-<text class="t-attr" x="668" y="340">Job_title</text>
-<ellipse class="attr" cx="76" cy="610" rx="38" ry="14"/>
-<text class="t-pk" x="76" y="610">Site_ID</text>
-<ellipse class="attr" cx="76" cy="655" rx="42" ry="14"/>
-<text class="t-attr" x="76" y="655">Site_type</text>
-<ellipse class="attr" cx="132" cy="718" rx="94" ry="14"/>
-<text class="t-attr" x="132" y="718">Address (Street, City, Postal)</text>
-<ellipse class="attr" cx="442" cy="562" rx="54" ry="14"/>
-<text class="t-pk" x="442" y="562">Serial_number</text>
-<ellipse class="attr" cx="435" cy="708" rx="48" ry="14"/>
-<text class="t-attr" x="435" y="708">Manufacturer</text>
-<ellipse class="attr" cx="455" cy="748" rx="34" ry="14"/>
-<text class="t-attr" x="455" y="748">Model</text>
-<ellipse class="attr" cx="560" cy="588" rx="58" ry="14"/>
-<text class="t-attr" x="560" y="588">Rated_power_kW</text>
-<ellipse class="attr" cx="530" cy="730" rx="44" ry="14"/>
-<text class="t-attr" x="530" y="730">Install_date</text>
-<ellipse class="attr" cx="692" cy="696" rx="34" ry="14"/>
-<text class="t-attr" x="692" y="696">Status</text>
-<ellipse class="attr" cx="740" cy="450" rx="54" ry="14"/>
-<text class="t-pk" x="740" y="450">Verification_ID</text>
-<ellipse class="attr" cx="868" cy="455" rx="44" ry="14"/>
-<text class="t-attr" x="868" y="455">Verified_on</text>
-<ellipse class="attr" cx="905" cy="492" rx="34" ry="14"/>
-<text class="t-attr" x="905" y="492">Result</text>
-<ellipse class="attr" cx="905" cy="530" rx="32" ry="14"/>
-<text class="t-attr" x="905" y="530">Notes</text>
-<ellipse class="attr" cx="888" cy="326" rx="48" ry="14"/>
-<text class="t-pk" x="888" y="326">Portfolio_ID</text>
-<ellipse class="attr" cx="932" cy="294" rx="68" ry="14"/>
-<text class="t-attr" x="932" y="294">Portfolio_name (UK)</text>
-<ellipse class="attr" cx="1085" cy="322" rx="48" ry="14"/>
-<text class="t-attr" x="1085" y="322">Created_date</text>
-<ellipse class="attr-derived" cx="1125" cy="444" rx="64" ry="14"/>
-<text class="t-attr" x="1125" y="444">Total_capacity_kW</text>
-<ellipse class="attr" cx="1164" cy="616" rx="54" ry="14"/>
-<text class="t-pk" x="1164" y="616">Enrollment_ID</text>
-<ellipse class="attr" cx="1168" cy="650" rx="44" ry="14"/>
-<text class="t-attr" x="1168" y="650">Enrolled_at</text>
-<ellipse class="attr" cx="1164" cy="684" rx="42" ry="14"/>
-<text class="t-attr" x="1164" y="684">Ended_at</text>
-<ellipse class="attr" cx="912" cy="694" rx="64" ry="14"/>
-<text class="t-attr" x="912" y="694">Revenue_share_pct</text>
-<ellipse class="attr" cx="1210" cy="322" rx="46" ry="14"/>
-<text class="t-attr" x="1210" y="322">Offered_kW</text>
-<ellipse class="attr" cx="1308" cy="322" rx="44" ry="14"/>
-<text class="t-attr" x="1308" y="322">Offer_price</text>
-<ellipse class="attr" cx="1170" cy="498" rx="44" ry="14"/>
-<text class="t-attr" x="1170" y="498">Target_kW</text>
-<ellipse class="attr" cx="1320" cy="498" rx="42" ry="14"/>
-<text class="t-attr" x="1320" y="498">Command</text>
-<ellipse class="attr" cx="1638" cy="322" rx="44" ry="14"/>
-<text class="t-pk" x="1638" y="322">Interval_ID</text>
-<ellipse class="attr" cx="1646" cy="362" rx="54" ry="14"/>
-<text class="t-attr" x="1646" y="362">Start_time (UK)</text>
-<ellipse class="attr" cx="1642" cy="400" rx="42" ry="14"/>
-<text class="t-attr" x="1642" y="400">End_time</text>
-<ellipse class="attr" cx="1642" cy="438" rx="44" ry="14"/>
-<text class="t-attr" x="1642" y="438">Pool_price</text>
-<ellipse class="attr" cx="1612" cy="476" rx="36" ry="14"/>
-<text class="t-attr" x="1612" y="476">Status</text>
-<ellipse class="attr" cx="1305" cy="84" rx="54" ry="14"/>
-<text class="t-pk" x="1305" y="84">Settlement_ID</text>
-<ellipse class="attr" cx="1442" cy="124" rx="54" ry="14"/>
-<text class="t-attr" x="1442" y="124">Total_revenue</text>
-<ellipse class="attr" cx="1442" cy="166" rx="46" ry="14"/>
-<text class="t-attr" x="1442" y="166">Settled_on</text>
-<ellipse class="attr" cx="1638" cy="748" rx="52" ry="14"/>
-<text class="t-attr" x="1638" y="748" font-weight="700">Reading_time</text>
-<line x1="1598" y1="754" x2="1678" y2="754" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3,2"/>
-<ellipse class="attr" cx="1638" cy="792" rx="44" ry="14"/>
-<text class="t-attr" x="1638" y="792">Power_kW</text>
-<ellipse class="attr" cx="1638" cy="836" rx="48" ry="14"/>
-<text class="t-attr" x="1638" y="836">Energy_kWh</text>
-<ellipse class="attr" cx="265" cy="1005" rx="68" ry="14"/>
-<text class="t-attr" x="265" y="1005">Energy_capacity_kWh</text>
-<ellipse class="attr" cx="405" cy="1005" rx="54" ry="14"/>
-<text class="t-attr" x="405" y="1005">State_of_charge</text>
-<ellipse class="attr" cx="535" cy="1005" rx="46" ry="14"/>
-<text class="t-attr" x="535" y="1005">Panel_count</text>
-<ellipse class="attr" cx="655" cy="1005" rx="56" ry="14"/>
-<text class="t-attr" x="655" y="1005">Peak_output_kW</text>
-<ellipse class="attr" cx="785" cy="1005" rx="54" ry="14"/>
-<text class="t-attr" x="785" y="1005">Max_charge_kW</text>
-<ellipse class="attr" cx="920" cy="1005" rx="54" ry="14"/>
-<text class="t-attr" x="920" y="1005">Is_bidirectional</text>
-<rect x="1130" y="895" width="555" height="190" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
-<text x="1146" y="919" class="t-ent" style="text-anchor:start;">Legend</text>
-<rect class="entity" x="1146" y="935" width="44" height="20" rx="2"/>
-<text x="1200" y="949" class="t-note">Strong Entity</text>
-<rect class="entity" x="1146" y="967" width="44" height="20" rx="2"/><rect class="entity" x="1149" y="970" width="38" height="14" rx="1"/>
-<text x="1200" y="981" class="t-note">Weak Entity (READING)</text>
-<rect class="entity-new" x="1146" y="999" width="44" height="20" rx="2"/>
-<text x="1200" y="1013" class="t-note">Added / Updated Since Report 1</text>
-<line class="line" x1="1146" y1="1039" x2="1190" y2="1039"/><line class="line" x1="1146" y1="1044" x2="1190" y2="1044"/>
-<text x="1200" y="1045" class="t-note">Total Participation (Double Line)</text>
-<ellipse class="attr" cx="1440" cy="945" rx="24" ry="10"/><ellipse class="attr" cx="1440" cy="945" rx="20" ry="7"/>
-<text x="1474" y="949" class="t-note">Multivalued Attribute</text>
-<ellipse class="attr-derived" cx="1440" cy="977" rx="24" ry="10"/>
-<text x="1474" y="981" class="t-note">Derived Attribute</text>
-<circle class="circle" cx="1440" cy="1009" r="11"/><text class="t-ent" x="1440" y="1009" style="font-size:10px;">d</text>
-<text x="1474" y="1013" class="t-note">Disjoint Specialization</text>
-<text x="1416" y="1045" class="t-note">Underlined = Key | Dashed = Partial Key</text>
-<text x="1146" y="1071" class="t-note">SQL renames: USER -> APP_USER, INTERVAL -> DISPATCH_INTERVAL</text>
+<rect class="eerd-bg" width="1860" height="1180"/>
+<text x="30" y="34" class="eerd-t-title">GridPool: Updated Extended Entity-Relationship Diagram (EERD)</text>
+<text x="30" y="54" class="eerd-t-sub">Chen / Elmasri-Navathe notation. Green shading marks entities and relationships added or revised since Progress Report 1.</text>
+<line class="eerd-line" x1="597.8" y1="255.0" x2="597.8" y2="312.0"/>
+<line class="eerd-line" x1="602.2" y1="255.0" x2="602.2" y2="312.0"/>
+<polyline class="eerd-line" points="584,328 250,328 250,410"/>
+<line class="eerd-line" x1="600" y1="344" x2="600" y2="410"/>
+<polyline class="eerd-line" points="569.8,730.0 569.8,822.8 527.8,822.8 527.8,874.0"/>
+<polyline class="eerd-line" points="574.2,730.0 574.2,827.2 532.2,827.2 532.2,874.0"/>
+<polyline class="eerd-line" points="514,890 280,890 280,1000"/>
+<line class="eerd-line" x1="530" y1="906" x2="530" y2="1000"/>
+<polyline class="eerd-line" points="546,890 780,890 780,1000"/>
+<line class="eerd-line" x1="247.8" y1="175.0" x2="247.8" y2="263.0"/>
+<line class="eerd-line" x1="252.2" y1="175.0" x2="252.2" y2="263.0"/>
+<line class="eerd-line" x1="250" y1="307" x2="250" y2="410"/>
+<polyline class="eerd-line" points="310.0,152.8 342.8,152.8 342.8,105.8 794.0,105.8"/>
+<polyline class="eerd-line" points="310.0,157.2 347.2,157.2 347.2,110.2 794.0,110.2"/>
+<polyline class="eerd-line" points="906,108 1302,108 1302,155"/>
+<polyline class="eerd-line" points="1332.8,175.0 1332.8,247.8 1142.0,247.8"/>
+<polyline class="eerd-line" points="1337.2,175.0 1337.2,252.2 1142.0,252.2"/>
+<line class="eerd-line" x1="1090" y1="272" x2="1090" y2="410"/>
+<polyline class="eerd-line" points="1402.8,175.0 1402.8,247.8 1536.0,247.8"/>
+<polyline class="eerd-line" points="1407.2,175.0 1407.2,252.2 1536.0,252.2"/>
+<line class="eerd-line" x1="1600" y1="272" x2="1600" y2="410"/>
+<line class="eerd-line" x1="662" y1="430" x2="796" y2="430"/>
+<line class="eerd-line" x1="904.0" y1="432.2" x2="1026.0" y2="432.2"/>
+<line class="eerd-line" x1="904.0" y1="427.8" x2="1026.0" y2="427.8"/>
+<line class="eerd-line" x1="1154" y1="430" x2="1293" y2="430"/>
+<line class="eerd-line" x1="1397" y1="430" x2="1538" y2="430"/>
+<line class="eerd-line" x1="247.8" y1="450.0" x2="247.8" y2="543.0"/>
+<line class="eerd-line" x1="252.2" y1="450.0" x2="252.2" y2="543.0"/>
+<line class="eerd-line" x1="247.8" y1="587.0" x2="247.8" y2="690.0"/>
+<line class="eerd-line" x1="252.2" y1="587.0" x2="252.2" y2="690.0"/>
+<line class="eerd-line" x1="307" y1="710" x2="363" y2="710"/>
+<line class="eerd-line" x1="487.0" y1="712.2" x2="538.0" y2="712.2"/>
+<line class="eerd-line" x1="487.0" y1="707.8" x2="538.0" y2="707.8"/>
+<line class="eerd-line" x1="600" y1="450" x2="600" y2="538"/>
+<line class="eerd-line" x1="664.0" y1="562.2" x2="761.0" y2="562.2"/>
+<line class="eerd-line" x1="664.0" y1="557.8" x2="761.0" y2="557.8"/>
+<line class="eerd-line" x1="847.8" y1="580.0" x2="847.8" y2="617.0"/>
+<line class="eerd-line" x1="852.2" y1="580.0" x2="852.2" y2="617.0"/>
+<polyline class="eerd-line" points="796,638 630,638 630,690"/>
+<line class="eerd-line" x1="662" y1="710" x2="792" y2="710"/>
+<line class="eerd-line" x1="908.0" y1="712.2" x2="1023.0" y2="712.2"/>
+<line class="eerd-line" x1="908.0" y1="707.8" x2="1023.0" y2="707.8"/>
+<line class="eerd-line" x1="1090" y1="450" x2="1090" y2="543"/>
+<line class="eerd-line" x1="1087.8" y1="587.0" x2="1087.8" y2="690.0"/>
+<line class="eerd-line" x1="1092.2" y1="587.0" x2="1092.2" y2="690.0"/>
+<polyline class="eerd-line" points="635,730 635,845 1287,845"/>
+<polyline class="eerd-line" points="1403,845 1530,845 1530,450"/>
+<polyline class="eerd-line" points="605,730 605,875 840,875 840,955 1122,955"/>
+<line class="eerd-line" x1="1238.0" y1="957.2" x2="1533.0" y2="957.2"/>
+<line class="eerd-line" x1="1238.0" y1="952.8" x2="1533.0" y2="952.8"/>
+<line class="eerd-line" x1="1600" y1="450" x2="1600" y2="688"/>
+<line class="eerd-line" x1="1597.8" y1="732.0" x2="1597.8" y2="933.0"/>
+<line class="eerd-line" x1="1602.2" y1="732.0" x2="1602.2" y2="933.0"/>
+<line class="eerd-aline" x1="190" y1="145" x2="96" y2="110"/>
+<line class="eerd-aline" x1="190" y1="155" x2="90" y2="155"/>
+<line class="eerd-aline" x1="190" y1="165" x2="96" y2="200"/>
+<line class="eerd-aline" x1="250" y1="135" x2="250" y2="92"/>
+<line class="eerd-aline" x1="537" y1="224" x2="440" y2="190"/>
+<line class="eerd-aline" x1="537" y1="235" x2="435" y2="235"/>
+<line class="eerd-aline" x1="537" y1="246" x2="445" y2="278"/>
+<line class="eerd-aline" x1="600" y1="215" x2="600" y2="172"/>
+<line class="eerd-aline" x1="580" y1="162" x2="515" y2="132"/>
+<line class="eerd-aline" x1="620" y1="162" x2="685" y2="132"/>
+<line class="eerd-aline" x1="663" y1="224" x2="775" y2="198"/>
+<line class="eerd-aline" x1="663" y1="244" x2="780" y2="248"/>
+<line class="eerd-aline" x1="191" y1="422" x2="95" y2="400"/>
+<line class="eerd-aline" x1="191" y1="438" x2="95" y2="450"/>
+<line class="eerd-aline" x1="538" y1="420" x2="445" y2="398"/>
+<line class="eerd-aline" x1="538" y1="440" x2="445" y2="446"/>
+<line class="eerd-aline" x1="193" y1="700" x2="96" y2="668"/>
+<line class="eerd-aline" x1="193" y1="718" x2="96" y2="716"/>
+<line class="eerd-aline" x1="215" y1="730" x2="140" y2="772"/>
+<line class="eerd-aline" x1="110" y1="782" x2="66" y2="828"/>
+<line class="eerd-aline" x1="140" y1="786" x2="150" y2="835"/>
+<line class="eerd-aline" x1="170" y1="782" x2="248" y2="828"/>
+<line class="eerd-aline" x1="560" y1="690" x2="468" y2="636"/>
+<line class="eerd-aline" x1="582" y1="690" x2="560" y2="604"/>
+<line class="eerd-aline" x1="538" y1="725" x2="430" y2="772"/>
+<line class="eerd-aline" x1="552" y1="730" x2="488" y2="816"/>
+<line class="eerd-aline" x1="590" y1="730" x2="705" y2="772"/>
+<line class="eerd-aline" x1="620" y1="730" x2="735" y2="812"/>
+<line class="eerd-aline" x1="795" y1="540" x2="745" y2="492"/>
+<line class="eerd-aline" x1="875" y1="540" x2="875" y2="492"/>
+<line class="eerd-aline" x1="939" y1="546" x2="976" y2="502"/>
+<line class="eerd-aline" x1="939" y1="574" x2="972" y2="608"/>
+<line class="eerd-aline" x1="1038" y1="410" x2="962" y2="355"/>
+<line class="eerd-aline" x1="1062" y1="410" x2="975" y2="312"/>
+<line class="eerd-aline" x1="1122" y1="410" x2="1185" y2="345"/>
+<line class="eerd-aline" x1="1140" y1="450" x2="1210" y2="492"/>
+<line class="eerd-aline" x1="1040" y1="730" x2="955" y2="782"/>
+<line class="eerd-aline" x1="1090" y1="730" x2="1085" y2="782"/>
+<line class="eerd-aline" x1="1140" y1="730" x2="1192" y2="782"/>
+<line class="eerd-aline" x1="1157" y1="705" x2="1265" y2="695"/>
+<line class="eerd-aline" x1="1320" y1="408" x2="1295" y2="352"/>
+<line class="eerd-aline" x1="1375" y1="408" x2="1410" y2="352"/>
+<line class="eerd-aline" x1="1320" y1="823" x2="1285" y2="770"/>
+<line class="eerd-aline" x1="1370" y1="823" x2="1410" y2="770"/>
+<line class="eerd-aline" x1="1662" y1="414" x2="1760" y2="348"/>
+<line class="eerd-aline" x1="1662" y1="424" x2="1765" y2="392"/>
+<line class="eerd-aline" x1="1662" y1="434" x2="1760" y2="436"/>
+<line class="eerd-aline" x1="1662" y1="444" x2="1760" y2="480"/>
+<line class="eerd-aline" x1="1640" y1="450" x2="1735" y2="526"/>
+<line class="eerd-aline" x1="1370" y1="135" x2="1370" y2="88"/>
+<line class="eerd-aline" x1="1438" y1="148" x2="1545" y2="128"/>
+<line class="eerd-aline" x1="1438" y1="164" x2="1545" y2="174"/>
+<line class="eerd-aline" x1="1667" y1="942" x2="1762" y2="908"/>
+<line class="eerd-aline" x1="1667" y1="955" x2="1762" y2="955"/>
+<line class="eerd-aline" x1="1667" y1="968" x2="1762" y2="1002"/>
+<line class="eerd-aline" x1="245" y1="1040" x2="185" y2="1098"/>
+<line class="eerd-aline" x1="315" y1="1040" x2="345" y2="1098"/>
+<line class="eerd-aline" x1="495" y1="1040" x2="480" y2="1098"/>
+<line class="eerd-aline" x1="565" y1="1040" x2="605" y2="1098"/>
+<line class="eerd-aline" x1="745" y1="1040" x2="748" y2="1098"/>
+<line class="eerd-aline" x1="815" y1="1040" x2="892" y2="1098"/>
+<rect class="eerd-ent" x="190.0" y="135.0" width="120" height="40" rx="2"/>
+<text class="eerd-t-ent" x="250" y="155">PAYMENT</text>
+<rect class="eerd-ent" x="1302.0" y="135.0" width="136" height="40" rx="2"/>
+<text class="eerd-t-ent" x="1370" y="155">SETTLEMENT</text>
+<rect class="eerd-ent-new" x="537.0" y="215.0" width="126" height="40" rx="2"/>
+<text class="eerd-t-ent" x="600" y="235">USER</text>
+<rect class="eerd-ent" x="191.0" y="410.0" width="118" height="40" rx="2"/>
+<text class="eerd-t-ent" x="250" y="430">OWNER</text>
+<rect class="eerd-ent" x="538.0" y="410.0" width="124" height="40" rx="2"/>
+<text class="eerd-t-ent" x="600" y="430">OPERATOR</text>
+<rect class="eerd-ent" x="1026.0" y="410.0" width="128" height="40" rx="2"/>
+<text class="eerd-t-ent" x="1090" y="430">PORTFOLIO</text>
+<rect class="eerd-ent" x="1538.0" y="410.0" width="124" height="40" rx="2"/>
+<text class="eerd-t-ent" x="1600" y="430">INTERVAL</text>
+<rect class="eerd-ent-new" x="761.0" y="540.0" width="178" height="40" rx="2"/>
+<text class="eerd-t-ent" x="850" y="560">DEVICE_VERIFICATION</text>
+<rect class="eerd-ent" x="193.0" y="690.0" width="114" height="40" rx="2"/>
+<text class="eerd-t-ent" x="250" y="710">SITE</text>
+<rect class="eerd-ent" x="538.0" y="690.0" width="124" height="40" rx="2"/>
+<text class="eerd-t-ent" x="600" y="710">DEVICE</text>
+<rect class="eerd-ent-new" x="1023.0" y="690.0" width="134" height="40" rx="2"/>
+<text class="eerd-t-ent" x="1090" y="710">ENROLLMENT</text>
+<rect class="eerd-ent" x="1533.0" y="933.0" width="134" height="44" rx="2"/>
+<rect class="eerd-ent" x="1537.0" y="937.0" width="126" height="36" rx="1"/>
+<text class="eerd-t-ent" x="1600" y="955">READING</text>
+<rect class="eerd-ent" x="219.0" y="1000.0" width="122" height="40" rx="2"/>
+<text class="eerd-t-ent" x="280" y="1020">BATTERY</text>
+<rect class="eerd-ent" x="462.0" y="1000.0" width="136" height="40" rx="2"/>
+<text class="eerd-t-ent" x="530" y="1020">SOLAR_ARRAY</text>
+<rect class="eerd-ent" x="714.0" y="1000.0" width="132" height="40" rx="2"/>
+<text class="eerd-t-ent" x="780" y="1020">EV_CHARGER</text>
+<circle class="eerd-circ" cx="600" cy="328" r="16"/>
+<text class="eerd-t-ent" x="600" y="328">d</text>
+<text class="eerd-t-note" x="345" y="319">Disjoint, Total (OWNER, OPERATOR)</text>
+<circle class="eerd-circ" cx="530" cy="890" r="16"/>
+<text class="eerd-t-ent" x="530" y="890">d</text>
+<text class="eerd-t-note" x="285" y="878">Disjoint, Total specialization</text>
+<polygon class="eerd-rel" points="250,263 300,285 250,307 200,285"/>
+<text class="eerd-t-rel" x="250" y="285">PAID_TO</text>
+<text class="eerd-t-card" x="264.0" y="219.0">N</text>
+<text class="eerd-t-card" x="264.0" y="358.5">1</text>
+<polygon class="eerd-rel" points="850,86 906,108 850,130 794,108"/>
+<text class="eerd-t-rel" x="850" y="108">INCLUDES</text>
+<text class="eerd-t-card" x="365" y="96">N</text>
+<text class="eerd-t-card" x="1275" y="96">1</text>
+<polygon class="eerd-rel" points="1090,228 1142,250 1090,272 1038,250"/>
+<text class="eerd-t-rel" x="1090" y="250">SETTLES</text>
+<text class="eerd-t-card" x="1312" y="236">N</text>
+<text class="eerd-t-card" x="1104.0" y="341.0">1</text>
+<polygon class="eerd-rel" points="1600,228 1664,250 1600,272 1536,250"/>
+<text class="eerd-t-rel" x="1600" y="250">FOR_INTERVAL</text>
+<text class="eerd-t-card" x="1430" y="236">N</text>
+<text class="eerd-t-card" x="1614.0" y="341.0">1</text>
+<polygon class="eerd-rel" points="850,408 904,430 850,452 796,430"/>
+<text class="eerd-t-rel" x="850" y="430">MANAGES</text>
+<text class="eerd-t-card" x="729.0" y="418.0">1</text>
+<text class="eerd-t-card" x="965.0" y="418.0">N</text>
+<polygon class="eerd-rel" points="1345,408 1397,430 1345,452 1293,430"/>
+<text class="eerd-t-rel" x="1345" y="430">OFFERS</text>
+<text class="eerd-t-card" x="1223.5" y="418.0">M</text>
+<text class="eerd-t-card" x="1467.5" y="418.0">N</text>
+<polygon class="eerd-rel" points="250,543 298,565 250,587 202,565"/>
+<text class="eerd-t-rel" x="250" y="565">OWNS</text>
+<text class="eerd-t-card" x="264.0" y="496.5">1</text>
+<text class="eerd-t-card" x="264.0" y="638.5">N</text>
+<polygon class="eerd-rel" points="425,688 487,710 425,732 363,710"/>
+<text class="eerd-t-rel" x="425" y="710">INSTALLED_AT</text>
+<text class="eerd-t-card" x="335.0" y="698.0">1</text>
+<text class="eerd-t-card" x="512.5" y="698.0">N</text>
+<polygon class="eerd-rel-new" points="600,538 664,560 600,582 536,560"/>
+<text class="eerd-t-rel-new" x="600" y="560">PERFORMED_BY</text>
+<text class="eerd-t-card" x="586.0" y="494.0">1</text>
+<text class="eerd-t-card" x="712.5" y="548.0">N</text>
+<polygon class="eerd-rel-new" points="850,617 904,638 850,659 796,638"/>
+<text class="eerd-t-rel-new" x="850" y="638">HAS_VERIF</text>
+<text class="eerd-t-card" x="864.0" y="598.5">N</text>
+<text class="eerd-t-card" x="648" y="626">1</text>
+<polygon class="eerd-rel-new" points="850,688 908,710 850,732 792,710"/>
+<text class="eerd-t-rel-new" x="850" y="710">HAS_ENROLL</text>
+<text class="eerd-t-card" x="727.0" y="698.0">1</text>
+<text class="eerd-t-card" x="965.5" y="698.0">N</text>
+<polygon class="eerd-rel-new" points="1090,543 1152,565 1090,587 1028,565"/>
+<text class="eerd-t-rel-new" x="1090" y="565">IN_PORTFOLIO</text>
+<text class="eerd-t-card" x="1104.0" y="496.5">1</text>
+<text class="eerd-t-card" x="1104.0" y="638.5">N</text>
+<polygon class="eerd-rel" points="1345,823 1403,845 1345,867 1287,845"/>
+<text class="eerd-t-rel" x="1345" y="845">DISPATCHED</text>
+<text class="eerd-t-card" x="1255" y="832">M</text>
+<text class="eerd-t-card" x="1512" y="832">N</text>
+<polygon class="eerd-rel" points="1180,930 1238,955 1180,980 1122,955"/>
+<polygon class="eerd-rel" points="1180,934.5 1231.5,955 1180,975.5 1128.5,955"/>
+<text class="eerd-t-rel" x="1180" y="955">RECORDS</text>
+<text class="eerd-t-card" x="1095" y="942">1</text>
+<text class="eerd-t-card" x="1385.5" y="943.0">N</text>
+<polygon class="eerd-rel" points="1600,688 1650,710 1600,732 1550,710"/>
+<text class="eerd-t-rel" x="1600" y="710">DURING</text>
+<text class="eerd-t-card" x="1614.0" y="569.0">1</text>
+<text class="eerd-t-card" x="1614.0" y="832.5">N</text>
+<ellipse class="eerd-attr" cx="96" cy="110" rx="48" ry="14"/>
+<text class="eerd-t-pk" x="96" y="110">Payment_ID</text>
+<ellipse class="eerd-attr" cx="90" cy="155" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="90" y="155">Amount</text>
+<ellipse class="eerd-attr" cx="96" cy="200" rx="38" ry="14"/>
+<text class="eerd-t-attr" x="96" y="200">Paid_on</text>
+<ellipse class="eerd-attr" cx="250" cy="92" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="250" y="92">Status</text>
+<ellipse class="eerd-attr" cx="440" cy="190" rx="38" ry="14"/>
+<text class="eerd-t-pk" x="440" y="190">User_ID</text>
+<ellipse class="eerd-attr" cx="435" cy="235" rx="48" ry="14"/>
+<text class="eerd-t-attr" x="435" y="235">Email (UK)</text>
+<ellipse class="eerd-attr" cx="445" cy="278" rx="58" ry="14"/>
+<text class="eerd-t-attr" x="445" y="278">Password_hash</text>
+<ellipse class="eerd-attr" cx="600" cy="172" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="600" y="172">Name</text>
+<ellipse class="eerd-attr" cx="515" cy="132" rx="48" ry="14"/>
+<text class="eerd-t-attr" x="515" y="132">First_name</text>
+<ellipse class="eerd-attr" cx="685" cy="132" rx="45" ry="14"/>
+<text class="eerd-t-attr" x="685" y="132">Last_name</text>
+<ellipse class="eerd-attr" cx="775" cy="198" rx="62" ry="14"/>
+<text class="eerd-t-attr" x="775" y="198">Account_status</text>
+<ellipse class="eerd-attr" cx="780" cy="248" rx="55" ry="14"/>
+<ellipse class="eerd-attr" cx="780" cy="248" rx="51.5" ry="11"/>
+<text class="eerd-t-attr" x="780" y="248">Phone_number</text>
+<ellipse class="eerd-attr" cx="95" cy="400" rx="45" ry="14"/>
+<text class="eerd-t-attr" x="95" y="400">Join_date</text>
+<ellipse class="eerd-attr" cx="95" cy="450" rx="58" ry="14"/>
+<text class="eerd-t-attr" x="95" y="450">Payout_method</text>
+<ellipse class="eerd-attr" cx="445" cy="398" rx="55" ry="14"/>
+<text class="eerd-t-attr" x="445" y="398">Access_level</text>
+<ellipse class="eerd-attr" cx="445" cy="446" rx="45" ry="14"/>
+<text class="eerd-t-attr" x="445" y="446">Job_title</text>
+<ellipse class="eerd-attr" cx="96" cy="668" rx="38" ry="14"/>
+<text class="eerd-t-pk" x="96" y="668">Site_ID</text>
+<ellipse class="eerd-attr" cx="96" cy="716" rx="45" ry="14"/>
+<text class="eerd-t-attr" x="96" y="716">Site_type</text>
+<ellipse class="eerd-attr" cx="140" cy="772" rx="38" ry="14"/>
+<text class="eerd-t-attr" x="140" y="772">Address</text>
+<ellipse class="eerd-attr" cx="66" cy="828" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="66" y="828">Street</text>
+<ellipse class="eerd-attr" cx="150" cy="835" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="150" y="835">City</text>
+<ellipse class="eerd-attr" cx="248" cy="828" rx="51" ry="14"/>
+<text class="eerd-t-attr" x="248" y="828">Postal_code</text>
+<ellipse class="eerd-attr" cx="468" cy="636" rx="58" ry="14"/>
+<text class="eerd-t-pk" x="468" y="636">Serial_number</text>
+<ellipse class="eerd-attr" cx="560" cy="604" rx="62" ry="14"/>
+<text class="eerd-t-attr" x="560" y="604">Rated_power_kW</text>
+<ellipse class="eerd-attr" cx="430" cy="772" rx="55" ry="14"/>
+<text class="eerd-t-attr" x="430" y="772">Manufacturer</text>
+<ellipse class="eerd-attr" cx="488" cy="816" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="488" y="816">Model</text>
+<ellipse class="eerd-attr" cx="705" cy="772" rx="55" ry="14"/>
+<text class="eerd-t-attr" x="705" y="772">Install_date</text>
+<ellipse class="eerd-attr" cx="735" cy="812" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="735" y="812">Status</text>
+<ellipse class="eerd-attr" cx="745" cy="492" rx="65" ry="14"/>
+<text class="eerd-t-pk" x="745" y="492">Verification_ID</text>
+<ellipse class="eerd-attr" cx="875" cy="492" rx="51" ry="14"/>
+<text class="eerd-t-attr" x="875" y="492">Verified_on</text>
+<ellipse class="eerd-attr" cx="976" cy="502" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="976" y="502">Result</text>
+<ellipse class="eerd-attr" cx="972" cy="608" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="972" y="608">Notes</text>
+<ellipse class="eerd-attr" cx="962" cy="355" rx="55" ry="14"/>
+<text class="eerd-t-pk" x="962" y="355">Portfolio_ID</text>
+<ellipse class="eerd-attr" cx="975" cy="312" rx="79" ry="14"/>
+<text class="eerd-t-attr" x="975" y="312">Portfolio_name (UK)</text>
+<ellipse class="eerd-attr" cx="1185" cy="345" rx="55" ry="14"/>
+<text class="eerd-t-attr" x="1185" y="345">Created_date</text>
+<ellipse class="eerd-attr-der" cx="1210" cy="492" rx="72" ry="14"/>
+<text class="eerd-t-attr" x="1210" y="492">Total_capacity_kW</text>
+<ellipse class="eerd-attr" cx="955" cy="782" rx="58" ry="14"/>
+<text class="eerd-t-pk" x="955" y="782">Enrollment_ID</text>
+<ellipse class="eerd-attr" cx="1085" cy="782" rx="51" ry="14"/>
+<text class="eerd-t-attr" x="1085" y="782">Enrolled_at</text>
+<ellipse class="eerd-attr" cx="1192" cy="782" rx="41" ry="14"/>
+<text class="eerd-t-attr" x="1192" y="782">Ended_at</text>
+<ellipse class="eerd-attr" cx="1265" cy="695" rx="72" ry="14"/>
+<text class="eerd-t-attr" x="1265" y="695">Revenue_share_pct</text>
+<ellipse class="eerd-attr" cx="1295" cy="352" rx="48" ry="14"/>
+<text class="eerd-t-attr" x="1295" y="352">Offered_kW</text>
+<ellipse class="eerd-attr" cx="1410" cy="352" rx="51" ry="14"/>
+<text class="eerd-t-attr" x="1410" y="352">Offer_price</text>
+<ellipse class="eerd-attr" cx="1285" cy="770" rx="45" ry="14"/>
+<text class="eerd-t-attr" x="1285" y="770">Target_kW</text>
+<ellipse class="eerd-attr" cx="1410" cy="770" rx="38" ry="14"/>
+<text class="eerd-t-attr" x="1410" y="770">Command</text>
+<ellipse class="eerd-attr" cx="1760" cy="348" rx="51" ry="14"/>
+<text class="eerd-t-pk" x="1760" y="348">Interval_ID</text>
+<ellipse class="eerd-attr" cx="1765" cy="392" rx="65" ry="14"/>
+<text class="eerd-t-attr" x="1765" y="392">Start_time (UK)</text>
+<ellipse class="eerd-attr" cx="1760" cy="436" rx="41" ry="14"/>
+<text class="eerd-t-attr" x="1760" y="436">End_time</text>
+<ellipse class="eerd-attr" cx="1760" cy="480" rx="48" ry="14"/>
+<text class="eerd-t-attr" x="1760" y="480">Pool_price</text>
+<ellipse class="eerd-attr" cx="1735" cy="526" rx="36" ry="14"/>
+<text class="eerd-t-attr" x="1735" y="526">Status</text>
+<ellipse class="eerd-attr" cx="1370" cy="88" rx="58" ry="14"/>
+<text class="eerd-t-pk" x="1370" y="88">Settlement_ID</text>
+<ellipse class="eerd-attr" cx="1545" cy="128" rx="58" ry="14"/>
+<text class="eerd-t-attr" x="1545" y="128">Total_revenue</text>
+<ellipse class="eerd-attr" cx="1545" cy="174" rx="48" ry="14"/>
+<text class="eerd-t-attr" x="1545" y="174">Settled_on</text>
+<ellipse class="eerd-attr" cx="1762" cy="908" rx="55" ry="14"/>
+<text class="eerd-t-attr" x="1762" y="908" font-weight="700">Reading_time</text>
+<line x1="1719" y1="914" x2="1805" y2="914" stroke="#111827" stroke-width="1.2" stroke-dasharray="3,2"/>
+<ellipse class="eerd-attr" cx="1762" cy="955" rx="41" ry="14"/>
+<text class="eerd-t-attr" x="1762" y="955">Power_kW</text>
+<ellipse class="eerd-attr" cx="1762" cy="1002" rx="48" ry="14"/>
+<text class="eerd-t-attr" x="1762" y="1002">Energy_kWh</text>
+<ellipse class="eerd-attr" cx="185" cy="1098" rx="79" ry="14"/>
+<text class="eerd-t-attr" x="185" y="1098">Energy_capacity_kWh</text>
+<ellipse class="eerd-attr" cx="345" cy="1098" rx="65" ry="14"/>
+<text class="eerd-t-attr" x="345" y="1098">State_of_charge</text>
+<ellipse class="eerd-attr" cx="480" cy="1098" rx="51" ry="14"/>
+<text class="eerd-t-attr" x="480" y="1098">Panel_count</text>
+<ellipse class="eerd-attr" cx="605" cy="1098" rx="62" ry="14"/>
+<text class="eerd-t-attr" x="605" y="1098">Peak_output_kW</text>
+<ellipse class="eerd-attr" cx="748" cy="1098" rx="58" ry="14"/>
+<text class="eerd-t-attr" x="748" y="1098">Max_charge_kW</text>
+<ellipse class="eerd-attr" cx="892" cy="1098" rx="69" ry="14"/>
+<text class="eerd-t-attr" x="892" y="1098">Is_bidirectional</text>
+<rect x="1040" y="1022" width="785" height="140" rx="4" fill="#fafafa" stroke="#9ca3af" stroke-width="1.1"/>
+<text x="1054" y="1042" class="eerd-t-ent" style="text-anchor:start;">Legend</text>
+<rect class="eerd-ent" x="1054" y="1054" width="40" height="18" rx="2"/>
+<text x="1102" y="1067" class="eerd-t-note">Strong Entity</text>
+<rect class="eerd-ent" x="1054" y="1080" width="40" height="18" rx="2"/><rect class="eerd-ent" x="1057" y="1083" width="34" height="12" rx="1"/>
+<text x="1102" y="1093" class="eerd-t-note">Weak Entity (READING)</text>
+<rect class="eerd-ent-new" x="1054" y="1106" width="40" height="18" rx="2"/>
+<text x="1102" y="1119" class="eerd-t-note">Added / Updated Since Report 1</text>
+<line class="eerd-line" x1="1320" y1="1061" x2="1362" y2="1061"/><line class="eerd-line" x1="1320" y1="1066" x2="1362" y2="1066"/>
+<text x="1370" y="1067" class="eerd-t-note">Total Participation (Double Line)</text>
+<ellipse class="eerd-attr" cx="1341" cy="1089" rx="20" ry="9"/><ellipse class="eerd-attr" cx="1341" cy="1089" rx="16.5" ry="6"/>
+<text x="1370" y="1093" class="eerd-t-note">Multivalued Attribute</text>
+<ellipse class="eerd-attr-der" cx="1341" cy="1115" rx="20" ry="9"/>
+<text x="1370" y="1119" class="eerd-t-note">Derived Attribute</text>
+<circle class="eerd-circ" cx="1605" cy="1063" r="10"/><text class="eerd-t-ent" x="1605" y="1063" style="font-size:10px;">d</text>
+<text x="1623" y="1067" class="eerd-t-note">Disjoint Specialization</text>
+<text x="1595" y="1093" class="eerd-t-note">Underlined = Primary Key</text>
+<text x="1595" y="1119" class="eerd-t-note">Dashed Underline = Partial Key</text>
+<text x="1054" y="1148" class="eerd-t-note">SQL table renames: USER -&gt; APP_USER, INTERVAL -&gt; DISPATCH_INTERVAL</text>
 </svg>
